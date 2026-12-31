@@ -5,9 +5,110 @@ subtitle: "Meta Harness, Deal Agents, ESM Harness Engine and ESM as the source o
 
 # Contents
 
-**1** Purpose and scope · **2** Architecture principles · **3** Context and channels · **4** Functional architecture · **5** Technical architecture (experience, Apex, metadata, MCP tools, agents, UX layer) · **6** Orchestration layer and action execution layer · **7** Key flows (end to end · document to quote · one or more root offers · the deal path and the Next box · proposals and versions · deal desk · fleet · Coworker and MCP · Slack · discounts and price adjustments · **ESM Reimagined**: desk sale · site groups and distance pricing · approvals by level and bid governance · contract, references and planning · order enrichment and technical attributes · orders) · **8** Data model · **9** Deal Pilot API reference · **10** Security, reliability and determinism · **11** Performance and scale · **12** Configuration · **13** Deployment, testing and operations · **14** Building blocks by layer · **15** Known limits and deferred decisions
+**Start here: the six layers in plain words** · **1** Purpose and scope · **2** Architecture principles · **3** Context and channels · **4** Functional architecture · **5** Technical architecture (experience, Apex, metadata, MCP tools, agents, UX layer) · **6** Orchestration layer and action execution layer · **7** Key flows (end to end · document to quote · one or more root offers · the deal path and the Next box · proposals and versions · deal desk · fleet · Coworker and MCP · Slack · discounts and price adjustments · **ESM Reimagined**: desk sale · site groups and distance pricing · approvals by level and bid governance · contract, references and planning · order enrichment and technical attributes · orders) · **8** Data model · **9** Deal Pilot API reference · **10** Security, reliability and determinism · **11** Performance and scale · **12** Configuration · **13** Deployment, testing and operations · **14** Building blocks by layer · **15** Known limits and deferred decisions
 
 **What changed since the 23 December edition.** The two ESM Reimagined use cases for BT were added end to end: the **desk sale** (use case 1: broadband and Digital Voice for a small business) and **multi-site with site groups and a price per site** (use case 2: 50 sites, distance and construction pricing). With them came the deal path's **Next box** with one-click steps, the change shown **under the Next box** with Review and Undo in place, approvals by level with bid governance, one contract per quote with order references, installation planning, order enrichment from customer documents onto ESM records and technical line attributes, copy to similar sites, and orders with a sub-order per site. The registry grew from 54 to 75 capabilities, the MCP server from 13 to 15 tools, and the data model gained one object (`EsmNx_Desk__c`) and nine additive fields on Quote, Premises and quote member (section 8.1).
+
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
+
+# Start here: the six layers in plain words
+
+The rest of this document uses the formal names of the layers (*Deal Pilot API*, *Meta Harness*, *ESM Harness Engine*). Two words make them hard to follow: **API** and **harness** are each used for more than one thing. This section gives every layer one plain name, says what it does for the seller (functional) and what it is built from (technical), and follows one real request through all six.
+
+## Two words explained first
+
+**"API".** An API is simply *a fixed list of requests that one program accepts from another*, like the numbered forms a bank accepts at its counter. Three different things in this document are called an API, and only the first is a layer of its own:
+
+| Called | What it really is | Who uses it | Plain name in this document |
+|---|---|---|---|
+| **Deal Pilot API** (`/esmnx/v1`) | The one entrance into ESM Deal Pilot's server: ask, prepare, apply, undo, today, deal path, sites… | The app, Coworker's tools, MCP assistants, Slack buttons | **Front door** (layer 2) |
+| **ESM Harness Engine API** (`/esmharness/v1`) | A small side entrance of the executor, used by the app's change cards to show a change's status, Apply and Undo | The app only | Part of the **safe executor** (layer 5) |
+| **ESM's own APIs** (cart API, integration procedures, invocable actions) | How ESM lets other code price a cart, add sites, create orders | Only the safe executor | Part of **ESM** (layer 6) |
+
+**"Harness".** In AI applications a harness is *the controlled frame an agent works inside*: it decides what the agent may do and checks what it did. ESM Deal Pilot has **two** of them, at two levels, and they are easy to tell apart by the question each answers:
+
+| Formal name | Plain name | The question it answers | Unit of work |
+|---|---|---|---|
+| **Meta Harness** | **Coordinator** (layer 3) | *What* should happen, *who* does it, *in which order*, and may it run? | A job: one request, possibly many steps |
+| **ESM Harness Engine** | **Safe executor** (layer 5) | *How* is this one change made in ESM correctly, checked and undoable? | One change on one quote |
+
+The coordinator never touches ESM; the executor never decides what to change. Everything else called "harness" in names (`EsmHarness`, `ESM_Harness_Run__c`, `ESM_Harness_Capability__mdt`, the *ESM Harness Assistant* in Coworker) belongs to the safe executor.
+
+## The six layers on one page
+
+![The six layers in plain words: what each does, what it is made of, and the bank branch it is like](img2/layers_plain.png){width=100%}
+
+A useful picture is a **bank branch**. The customer talks to the counter or the app (1). The reception desk checks their ID and takes the form (2). A case manager opens a file and assigns the right adviser (3). The adviser prepares the paperwork (4). Only the teller posts to accounts, always by the same procedure, and can reverse a posting (5). The ledger holds the truth (6).
+
+## Each layer, functionally and technically
+
+| Layer 1 · Screens and assistants | Formal name: *Experience layer* |
+|----------------|------------------------------------------------------------|
+| Does | Where the seller and the approver work: the deal page with its deal path and Next box, the change under the Next box with Apply and Undo, Approvals, Today. Also Agentforce Coworker, Slack approval cards and other AI assistants. It shows and collects decisions; it decides nothing. |
+| Built from | A React app (UI bundle `esmDealPilot`) inside Lightning; the Coworker skill *ESM Deal Pilot* and the ESM Harness Assistant (an Agentforce agent with 11 actions); an MCP server with 15 tools; Slack Block Kit cards. All of them call layer 2. No figures are computed here. |
+| Never | Holds business rules or changes a quote. |
+
+| Layer 2 · Front door | Formal name: *Deal Pilot API* |
+|----------------|------------------------------------------------------------|
+| Does | One way in for every screen and assistant. Whoever asks (the app, Coworker, a Slack button, an MCP assistant), the request is checked the same way and gets the same answer. |
+| Built from | One Apex REST class, `EsmNxApi`, at `/services/apexrest/esmnx/v1`, with a fixed list of routes (section 9). It runs as the signed-in person (their permissions, user mode) and passes the request to layer 3, or to a specialist for reads. |
+| Never | Decides what to do. |
+
+| Layer 3 · Coordinator | Formal name: *Meta Harness* |
+|----------------|------------------------------------------------------------|
+| Does | The case manager of every request. It opens a job, works out what is being asked, picks the specialist and the action, checks the action is on the approved list, asks for approval when needed, runs multi-step jobs in order (a document plan, a 50-site build), resumes them after an interruption, and makes sure a change is never applied twice. |
+| Built from | Apex `EsmNx_Coordinator` (routing, prepare, apply, undo, processes), `EsmNx_Registry` (the approved list), `EsmNx_Journal` (page actions); records `EsmNx_Task__c` (the job), `EsmNx_Turn__c` (each decision), `EsmNx_Delegation__c` (which specialist, with which scope), `EsmNx_Write_Intent__c` (each change, with its operation key), `EsmNx_Write_Outcome__c` (the checked result), `EsmNx_Interaction_Card__c` (questions and approvals); trigger `EsmNx_HarnessRun` moves a job on when the executor finishes a step. |
+| Never | Talks to ESM directly. |
+
+| Layer 4 · Specialists | Formal name: *Deal Agents* |
+|----------------|------------------------------------------------------------|
+| Does | The experts who prepare the work, each in its own field: Quote Planning (a customer's document into a plan), Deal path (the next step), Desk sale (basket, contract, checkout), Site groups (moves, splits, distance), Approvals (the level and reasons), Order enrichment (customer documents into order details), Deal Desk, Proposals, Fleet, Briefing. |
+| Built from | Apex services under the coordinator: `EsmNx_Planning`, `EsmNx_PlanIssues`, `EsmNx_Journey`, `EsmNx_NextStep`, `EsmNx_Desk`, `EsmNx_Sites`, `EsmNx_DealDesk`, `EsmNx_Briefing`…; their working records: `EsmNx_Plan_Row__c` (plan staging) and `EsmNx_Desk__c` (the deal's state per quote). When a specialist needs ESM to change, it hands an action to layer 5 through the coordinator. |
+| Never | Applies a priced change on its own; the seller applies. |
+
+| Layer 5 · Safe executor | Formal name: *ESM Harness Engine* |
+|----------------|------------------------------------------------------------|
+| Does | The only layer that changes ESM, and always in the same five steps: **check** the inputs against the quote, let ESM **price a preview** (nothing written yet), **apply** when the seller says so, **read the result back** from ESM and compare it with the preview, and keep what is needed to **undo**. |
+| Built from | Apex `EsmHarness` with 30 adapters (`EsmHA_*` for ESM's standard steps, `EsmNxA_*` for Deal Pilot's); 75 registered actions (`ESM_Harness_Capability__mdt`, each with its steps, inputs and undo); every change is one `ESM_Harness_Run__c` record (status Preparing → Previewed → Applying → Verified, or Undone); background jobs for large changes; its small API `/esmharness/v1` for the app's change cards. It calls ESM's integration procedures, cart API and invocable actions. |
+| Never | Chooses what to change, or the order of several changes. |
+
+| Layer 6 · System of record | Formal name: *ESM*, Communications Cloud |
+|----------------|------------------------------------------------------------|
+| Does | Holds the truth: quotes, sites, lines, prices, discounts, approvals, orders. Every price and eligibility check comes from here. |
+| Built from | The `vlocity_cmt` objects and ESM's own logic: B2B Pricelist, promotions, attribute pricing matrix, integration procedures, cart API, approval process, Create Final Orders. |
+| Never | Is bypassed: nothing writes quotes, lines or orders except through ESM. |
+
+## One request through the six layers
+
+The seller types in the Coworker box: *"Make the distance charge at the Regional office sites 5 a month because they are strategic"*.
+
+| # | Layer | What happens (functional) | What runs (technical) |
+|---|---|---|---|
+| 1 | Screens | The seller sends the sentence | The app posts it with the quote's id |
+| 2 | Front door | Checks who is asking; passes it in | `POST /esmnx/v1/ask` → `EsmNxApi`, as the seller |
+| 3 | Coordinator | Opens a job; understands it as *override a site charge*; checks the action is allowed | `EsmNx_Task__c`, `EsmNx_Turn__c`; capability `Override_Site_Charge` found and checked by `EsmNx_Registry`; `EsmNx_Write_Intent__c` with an operation key |
+| 4 | Specialist | The site groups specialist finds the six Regional office sites, their distance lines, the catalogue band price, the reduction and the approval it needs | `EsmNxA_Overrides`, `EsmNx_Sites` (the sites, bands and approval levels) |
+| 5 | Safe executor | Checks the inputs; ESM prices the preview; nothing is written | `ESM_Harness_Run__c` → *Previewed*, with the money before and after |
+| 1 | Screens | The change appears under the Next box: what, where, the money, the approval it needs. The seller clicks **Apply** | The card reads the run; `POST /esmnx/v1/apply` |
+| 3 | Coordinator | Confirms this exact change, once | The operation key: a second click would not write again |
+| 5 → 6 | Safe executor → ESM | Writes the override on each site's line in ESM, reads it back, keeps the undo | Price adjustments through ESM's cart action; run → *Verified* |
+| 3 | Coordinator | Records the result; the job is done | Trigger `EsmNx_HarnessRun` → `EsmNx_Write_Outcome__c` *Applied* |
+| 1 | Screens | *Applied · Review · Undo* stays under the Next box; the Regional office total drops; Activity lists the change | Live refresh event `EsmNx_Change__e` |
+
+**When an agent starts the work instead.** The flow is the same from layer 3 down; only the start differs. The deal path's Next box (layer 4, *Deal path* specialist) suggests *Request quote approval*; the seller clicks **Ask Coworker** once; because the step has nothing to choose, layers 3 and 5 prepare, check and apply it in that one click, and Undo stays on the result.
+
+## Which name to use
+
+| Plain name | Formal name in this document | In the code |
+|---|---|---|
+| Screens and assistants | Experience layer | `esmDealPilot` UI bundle, Coworker skill and ESM Harness Assistant, MCP server, Slack cards |
+| Front door | Deal Pilot API (API gateway) | `EsmNxApi`, `/esmnx/v1` |
+| Coordinator | Meta Harness (orchestration layer) | `EsmNx_Coordinator`, `EsmNx_Registry`, `EsmNx_Journal`, `EsmNx_Task__c` and related records |
+| Specialists | Deal Agents (agent layer) | `EsmNx_*` services, `EsmNx_Plan_Row__c`, `EsmNx_Desk__c` |
+| Safe executor | ESM Harness Engine (action execution layer) | `EsmHarness`, `EsmHA_*` and `EsmNxA_*` adapters, `ESM_Harness_Run__c`, `ESM_Harness_Capability__mdt`, `/esmharness/v1` |
+| System of record | ESM | `vlocity_cmt` objects and ESM's procedures and APIs |
 
 ```{=openxml}
 <w:p><w:r><w:br w:type="page"/></w:r></w:p>
@@ -50,7 +151,7 @@ This document describes the functional and technical architecture of **ESM Deal 
 
 ![Functional architecture by layer: Channels, Deal Pilot API, Meta Harness, Deal Agents, ESM Harness Engine, ESM](img2/arch_functional.png){width=100%}
 
-ESM Deal Pilot follows the usual layering of an AI-native application. Each layer carries the common industry name, with the ESM Deal Pilot component that implements it in brackets.
+ESM Deal Pilot follows the usual layering of an AI-native application (explained in plain words, with one request followed through every layer, in *Start here* at the front of this document). Each layer carries the common industry name, with the ESM Deal Pilot component that implements it in brackets.
 
 | Layer | What it does | What it never does |
 |---|---|---|

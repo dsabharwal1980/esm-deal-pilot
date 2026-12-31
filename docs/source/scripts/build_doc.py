@@ -23,6 +23,7 @@ for t in d.tables:
     lens = [max(4, l / max(1, cnt)) for l in lens]
     tot = sum(lens) or 1
     ws = [max(0.9, TOTAL * l / tot) for l in lens]; k = TOTAL / sum(ws); ws = [w * k for w in ws]
+    if n == 2 and t.rows[0].cells[0].text.startswith('Layer '): ws = [1.9, TOTAL - 1.9]   # the six layers: name in the first column
     t.autofit = False
     for gc, w in zip(t._tbl.tblGrid.findall(qn('w:gridCol')), ws): gc.set(qn('w:w'), str(int(w * 1440)))
     lay = OxmlElement('w:tblLayout'); lay.set(qn('w:type'), 'fixed'); t._tbl.tblPr.append(lay)
