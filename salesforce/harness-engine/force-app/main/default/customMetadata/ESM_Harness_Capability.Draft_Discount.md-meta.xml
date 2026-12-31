@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Draft a quote discount</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Checks__c</field>
+        <value xsi:type="xsd:string">No_Background_Job</value>
+    </values>
+    <values>
+        <field>Contract_Version__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">Drafts a custom quote discount on the whole quote or one offer. Shows what it takes off with ESM prices; above the person&apos;s authority it goes to ESM&apos;s approval with the reason, and prices change only once approved.</value>
+    </values>
+    <values>
+        <field>Inputs__c</field>
+        <value xsi:type="xsd:string">[{&quot;name&quot;: &quot;value&quot;, &quot;type&quot;: &quot;number&quot;, &quot;required&quot;: true, &quot;min&quot;: 0.01, &quot;description&quot;: &quot;How much: 8 for 8%, or 20 for 20 off&quot;}, {&quot;name&quot;: &quot;method&quot;, &quot;type&quot;: &quot;text&quot;, &quot;options&quot;: [&quot;percent&quot;, &quot;amount&quot;], &quot;default&quot;: &quot;percent&quot;}, {&quot;name&quot;: &quot;charge&quot;, &quot;type&quot;: &quot;text&quot;, &quot;options&quot;: [&quot;recurring&quot;, &quot;oneTime&quot;], &quot;default&quot;: &quot;recurring&quot;}, {&quot;name&quot;: &quot;offer&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;The offer the discount is for when the person names one (for example: on BT Net Managed gives BT Net Managed); empty only for a discount on the whole quote&quot;}, {&quot;name&quot;: &quot;name&quot;, &quot;type&quot;: &quot;text&quot;}, {&quot;name&quot;: &quot;reason&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;Why, for the approver&quot;}]</value>
+    </values>
+    <values>
+        <field>Kind__c</field>
+        <value xsi:type="xsd:string">Change</value>
+    </values>
+    <values>
+        <field>Limit_Metric__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Limit__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Output_Schema__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Policy__c</field>
+        <value xsi:type="xsd:string">Person</value>
+    </values>
+    <values>
+        <field>Side_Effects__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Sort__c</field>
+        <value xsi:type="xsd:double">23.0</value>
+    </values>
+    <values>
+        <field>Steps__c</field>
+        <value xsi:type="xsd:string">[{&quot;stage&quot;: &quot;ground&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Ground&quot;, &quot;op&quot;: &quot;offer&quot;, &quot;input&quot;: {&quot;offer&quot;: &quot;${inputs.offer}&quot;, &quot;onQuote&quot;: true}, &quot;output&quot;: &quot;offer&quot;, &quot;when&quot;: &quot;${inputs.offer}&quot;, &quot;label&quot;: &quot;Find the offer&quot;}, {&quot;stage&quot;: &quot;try&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Discount&quot;, &quot;op&quot;: &quot;preview&quot;, &quot;input&quot;: {&quot;value&quot;: &quot;${inputs.value}&quot;, &quot;method&quot;: &quot;${inputs.method}&quot;, &quot;charge&quot;: &quot;${inputs.charge}&quot;, &quot;offer&quot;: &quot;${offer}&quot;, &quot;name&quot;: &quot;${inputs.name}&quot;, &quot;reason&quot;: &quot;${inputs.reason}&quot;}, &quot;output&quot;: &quot;discount&quot;, &quot;label&quot;: &quot;What it takes off (ESM prices)&quot;}, {&quot;stage&quot;: &quot;apply&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Discount&quot;, &quot;op&quot;: &quot;create&quot;, &quot;input&quot;: {&quot;value&quot;: &quot;${inputs.value}&quot;, &quot;method&quot;: &quot;${inputs.method}&quot;, &quot;charge&quot;: &quot;${inputs.charge}&quot;, &quot;offer&quot;: &quot;${offer}&quot;, &quot;name&quot;: &quot;${inputs.name}&quot;, &quot;reason&quot;: &quot;${inputs.reason}&quot;}, &quot;output&quot;: &quot;created&quot;, &quot;label&quot;: &quot;ESM creates the discount&quot;, &quot;undo&quot;: {&quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Discount&quot;, &quot;op&quot;: &quot;remove&quot;, &quot;input&quot;: {&quot;created&quot;: &quot;${created}&quot;}}}, {&quot;stage&quot;: &quot;verify&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Discount&quot;, &quot;op&quot;: &quot;verify&quot;, &quot;input&quot;: {&quot;created&quot;: &quot;${created}&quot;}, &quot;output&quot;: &quot;readBack&quot;}]</value>
+    </values>
+    <values>
+        <field>Surfaces__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Widget__c</field>
+        <value xsi:type="xsd:string">discountProposal</value>
+    </values>
+</CustomMetadata>

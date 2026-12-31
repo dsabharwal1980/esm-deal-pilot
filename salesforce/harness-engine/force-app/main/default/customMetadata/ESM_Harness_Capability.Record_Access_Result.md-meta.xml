@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Record access results</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Checks__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Contract_Version__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">Records the access found by a site survey (Fiber, Copper or None) as the sites&apos; survey result. ESM&apos;s site check keeps a recent survey over the supplier&apos;s answer, so the right offers can be prepared. Prices do not change. Undo puts the previous survey and access back.</value>
+    </values>
+    <values>
+        <field>Inputs__c</field>
+        <value xsi:type="xsd:string">[{&quot;name&quot;: &quot;results&quot;, &quot;type&quot;: &quot;text&quot;, &quot;required&quot;: true, &quot;description&quot;: &quot;JSON list of {id, access, note}&quot;}, {&quot;name&quot;: &quot;workflow&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;The survey it comes from&quot;}]</value>
+    </values>
+    <values>
+        <field>Kind__c</field>
+        <value xsi:type="xsd:string">Change</value>
+    </values>
+    <values>
+        <field>Limit_Metric__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Limit__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Output_Schema__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Policy__c</field>
+        <value xsi:type="xsd:string">Person</value>
+    </values>
+    <values>
+        <field>Side_Effects__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Sort__c</field>
+        <value xsi:type="xsd:double">42.0</value>
+    </values>
+    <values>
+        <field>Steps__c</field>
+        <value xsi:type="xsd:string">[{&quot;stage&quot;: &quot;try&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Workflow&quot;, &quot;op&quot;: &quot;accessPreview&quot;, &quot;input&quot;: {&quot;results&quot;: &quot;${inputs.results}&quot;, &quot;workflow&quot;: &quot;${inputs.workflow}&quot;}, &quot;output&quot;: &quot;preview&quot;, &quot;label&quot;: &quot;What will be recorded&quot;}, {&quot;stage&quot;: &quot;apply&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Workflow&quot;, &quot;op&quot;: &quot;recordAccess&quot;, &quot;input&quot;: {&quot;preview&quot;: &quot;${preview}&quot;}, &quot;output&quot;: &quot;recorded&quot;, &quot;label&quot;: &quot;Recorded on the sites&quot;, &quot;undo&quot;: {&quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Workflow&quot;, &quot;op&quot;: &quot;restoreAccess&quot;, &quot;input&quot;: {&quot;recorded&quot;: &quot;${recorded}&quot;}}}, {&quot;stage&quot;: &quot;verify&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Workflow&quot;, &quot;op&quot;: &quot;verifyAccess&quot;, &quot;input&quot;: {&quot;recorded&quot;: &quot;${recorded}&quot;}, &quot;output&quot;: &quot;readBack&quot;}]</value>
+    </values>
+    <values>
+        <field>Surfaces__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Widget__c</field>
+        <value xsi:nil="true"/>
+    </values>
+</CustomMetadata>

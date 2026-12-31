@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<McpServerDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>UC-8: conversational multi-site enterprise quoting (ESM) - start quote, add and qualify sites, group, configure offers, price, proposal, orders, job tracking. Changes run as the signed-in user and require preview then confirm.</description>
+    <masterLabel>ESM Multi-Site Quoting</masterLabel>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentQuoteCard</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentQuoteCard</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only: shows the enterprise quote as a summary card (quoteId = the quote Id or simply the quote name the user says) - sites and qualification, site groups with sites and monthly / one-time totals, quote totals, validation status, orders and the next step, with buttons to open the quote and continue. Use it when the user asks for the quote status or summary, and after each major step. In clients without cards, present the returned fields as a short summary and a table of groups.</descriptionOverride>
+        <toolName>show_quote_card</toolName>
+        <toolTitle>Show Quote Card</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentPlaybook</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentPlaybook</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only guide to the multi-site quoting journey. Every tool&apos;s quoteId accepts the quote Id or the quote name. CALL THIS FIRST in a new conversation, and with quoteId whenever the user asks what to do next. topic: overview (default), start, sites, qualify, group, configure, price, discount, validate, proposal, orders, troubleshoot or all. With quoteId it returns where that quote is (sites, qualification, groups, offers, validation, orders) and the next step, plus the rules for that step: preview then explicit yes then commit with the same inputs, one background job per quote, never invent values, known ESM behaviours and fixes. Follow it; keep replies short.</descriptionOverride>
+        <toolName>get_quoting_playbook</toolName>
+        <toolTitle>Get Quoting Playbook</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentStartQuote</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentStartQuote</operation>
+        </apiDefinition>
+        <descriptionOverride>Start an ESM enterprise quote for an account: creates the opportunity (if none given) and the quote, and optionally loads sites. Inputs: account (Id or name), quoteName, priceList (default &apos;B2B Pricelist&apos;), opportunityId (optional), sitesCsv (optional CSV with header row: name/site, street/address, city, state, zip, country - read the attached spreadsheet and pass its rows). ALWAYS mode=preview first, show the summary, confirm, then mode=commit with the previewToken and SAME inputs. Commit runs in the background: about a minute later call mode=status with the same account and quoteName to get the quote Id (a notification is also sent).</descriptionOverride>
+        <toolName>start_multisite_quote</toolName>
+        <toolTitle>Start Multi-Site Quote</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentAddSites</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentAddSites</operation>
+        </apiDefinition>
+        <descriptionOverride>Add sites/locations to an existing enterprise quote from CSV text (sitesCsv) or a CSV file attached to the quote (contentDocumentId 069...). Recognised headers: name/site, street/address, city, state, zip/postal code, country. Duplicates of existing sites are skipped. mode=preview shows column mapping, sample rows, invalid rows and duplicates; after the user confirms call mode=commit with the previewToken and same inputs. Up to 2,500 sites per upload; &gt;200 load in the background (jobId).</descriptionOverride>
+        <toolName>add_sites</toolName>
+        <toolTitle>Add Sites</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentQualifySites</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentQualifySites</operation>
+        </apiDefinition>
+        <descriptionOverride>Validate addresses and check serviceability for the sites on an enterprise quote (quoteId). Optional: memberIds (comma-separated), checks = both|address|serviceability, onlyUnchecked. Returns per-site results (address Valid/Partial/Invalid, serviceable yes/no, technology, speeds, reason) - present them as a table. Large lists run in the background (jobId).</descriptionOverride>
+        <toolName>qualify_sites</toolName>
+        <toolTitle>Qualify Sites</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentGroupSites</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentGroupSites</operation>
+        </apiDefinition>
+        <descriptionOverride>Group the sites of an enterprise quote so products can be added per group. groupBy = technology (default) | state | city | serviceable | list (with memberIds + groupName). onlyServiceable defaults to true. mode=preview proposes groups with site counts; after confirmation call mode=commit with previewToken and same inputs.</descriptionOverride>
+        <toolName>group_sites</toolName>
+        <toolTitle>Group Sites</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentConfigureOffer</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentConfigureOffer</operation>
+        </apiDefinition>
+        <descriptionOverride>Add an offer to quote groups (groupNames) or sites (memberIds or allServiceable=true). addOns: child products of the offer (e.g. Static IP) are added INSIDE the offer on every site; default children (e.g. LTE Backup) are reported as included. attributes: semicolon-separated PRODUCT.ATTRIBUTE=value (names or codes; ATTRIBUTE=value alone = the offer), e.g. &quot;Contract Term=3 Years; Installation.Contact E-Mail Address=it@acme.com&quot;. mode=preview lists each attribute value and its source, and prices as customer RECURRING and ONE-TIME charges (never list prices). If needsInput is returned, ASK the user for those values (show allowed values) and preview again; no previewToken until complete. Offer to change defaults. Then mode=commit with the previewToken and SAME inputs (background job; use track_quote_jobs, then get_multisite_quote_summary).</descriptionOverride>
+        <toolName>configure_offer_for_sites</toolName>
+        <toolTitle>Configure Offer for Sites</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentPriceQuote</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentPriceQuote</operation>
+        </apiDefinition>
+        <descriptionOverride>Change pricing on an enterprise quote. action=attribute: several attributes in one go via attributes (&quot;Download Speed=250 Mbps; Contract Term=2 Years; Installation.Contact E-Mail Address=it@acme.com&quot; - no product = offer lines, PRODUCT. = that child on each site) or per line via lineAttributes (LINEID:ATTR=value,ATTR2=value; LINEID2:...). action=price: override recurring (value) and/or one-time (oneTimeValue) charges, or per line via lineOverrides (LINEID:recurring=4500,onetime=1500; ...); name a product to target child lines. action=discount: whole quote, all lines - discountTemplate (predefined name) or custom value + discountType=percent|amount + charge=recurring|onetime|both (amount is taken off EACH line; prefer percent). action=promotion. Filters (not for discount): product, groupNames, sites. mode=preview shows affected lines with current prices and the exact updates; then mode=commit with previewToken and SAME inputs (background; lines are re-validated automatically).</descriptionOverride>
+        <toolName>price_multisite_quote</toolName>
+        <toolTitle>Price Multi-Site Quote</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentQuoteSummary</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentQuoteSummary</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only summary of an enterprise quote (quoteId): site counts and qualification results, groups with site counts and totals, products, recurring and one-time totals, cart errors, running jobs, master order. includeSites=true adds a per-site table. Use it to show progress and decide the next step.</descriptionOverride>
+        <toolName>get_multisite_quote_summary</toolName>
+        <toolTitle>Get Multi-Site Quote Summary</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentOrders</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentOrders</operation>
+        </apiDefinition>
+        <descriptionOverride>Turn an enterprise quote into orders. action=create checks the quote first: it must be validated with no errors (run validate_quote, then get_quote_errors), then creates the master order plus one sub-order per site/group (never duplicates an existing master order); action=submit submits draft sub-orders to fulfilment (cannot be undone); action=status reports sub-order status. create and submit need mode=preview first, user confirmation, then mode=commit with the previewToken.</descriptionOverride>
+        <toolName>generate_orders_for_sites</toolName>
+        <toolTitle>Generate Orders for Sites</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentProposal</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentProposal</operation>
+        </apiDefinition>
+        <descriptionOverride>Create a customer proposal PDF for an enterprise quote (quoteId; optional title and intro text) and attach it to the quote. Returns a link to the file.</descriptionOverride>
+        <toolName>generate_proposal</toolName>
+        <toolTitle>Generate Proposal</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentTrackJobs</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentTrackJobs</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only progress check for background work on an enterprise quote (quoteId; optional jobIds from earlier tools): adding sites, qualifying sites, adding products, bulk pricing, order creation. Returns running/finished, percent done, errors and sites/lines created so far. If work is still running, tell the user and check again later instead of making other changes.</descriptionOverride>
+        <toolName>track_quote_jobs</toolName>
+        <toolTitle>Track Quote Jobs</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-vlocity_cmt__B2BCmexGetMembersInvocable</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>vlocity_cmt__B2BCmexGetMembersInvocable</operation>
+        </apiDefinition>
+        <descriptionOverride>List the sites (quote members) on an ESM enterprise quote. Inputs: quoteId (0Q0...), checkAsyncJobStatus=false. Optional: pageSize (default 20), queryOffset, searchText, sortByField. Returns member names, ids, type, state and status.</descriptionOverride>
+        <toolName>get_quote_members</toolName>
+        <toolTitle>Get Quote Members</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-vlocity_cmt__B2BCmexGetGroupsInvocable</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>vlocity_cmt__B2BCmexGetGroupsInvocable</operation>
+        </apiDefinition>
+        <descriptionOverride>List the site groups on an ESM enterprise quote. Inputs: quoteId (0Q0...), checkAsyncJobStatus=false. Returns group ids and names.</descriptionOverride>
+        <toolName>get_quote_groups</toolName>
+        <toolTitle>Get Quote Groups</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentValidateQuote</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentValidateQuote</operation>
+        </apiDefinition>
+        <descriptionOverride>Check an enterprise quote with ESM validation (quoteId; optional groupNames or memberIds to check only those sites). Runs site by site in the background and stores errors and warnings per site and line; it does not change the quote. New lines are also validated automatically after products are added or attributes change. Use track_quote_jobs for progress, then get_quote_errors.</descriptionOverride>
+        <toolName>validate_quote</toolName>
+        <toolTitle>Validate Quote</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentQuoteErrors</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentQuoteErrors</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only: validation errors on an enterprise quote per site and line (quoteId; includeWarnings optional), with when it was last validated and whether that is up to date. Present them as a table by site. If never validated or out of date, offer validate_quote. Errors must be fixed before orders can be created.</descriptionOverride>
+        <toolName>get_quote_errors</toolName>
+        <toolTitle>Get Quote Errors</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ESMIntentAttributes</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ESMIntentAttributes</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only: what can be set on an offer and what it is set to now. quoteId; offer (name or code, optional if the quote has one offer); product (optional, e.g. Installation); lineId (optional). Lists the offer and its included and optional products, each attribute with code, label, type, allowed values, default and required flag, the current values on the quote with site counts, and required attributes still empty (MISSING). Use it before configure_offer_for_sites or price_multisite_quote action=attribute to ask the user for the right values; show it as a short table per product.</descriptionOverride>
+        <toolName>get_configurable_attributes</toolName>
+        <toolTitle>Get Configurable Attributes</toolTitle>
+    </tools>
+</McpServerDefinition>

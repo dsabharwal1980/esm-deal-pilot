@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<McpServerDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>ESM Deal Pilot for Agentforce Coworker and approved AI assistants: agent-led ESM quote-to-order, same guardrails as the app. Runs as the person; nothing changes until they apply it.</description>
+    <masterLabel>ESM Deal Pilot</masterLabel>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_Today</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_Today</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only: what needs the person today across their ESM quotes (tiles, quotes with a plain-word reason, work the agents prepared, approvals waiting). Use it first when no quote is named.</descriptionOverride>
+        <toolName>today</toolName>
+        <toolTitle>Today</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_Capabilities</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_Capabilities</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only: the registered ESM capabilities with their versioned contracts and inputs. Choose from these; never invent a capability.</descriptionOverride>
+        <toolName>find_capabilities</toolName>
+        <toolTitle>What can I do</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_Ask</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_Ask</operation>
+        </apiDefinition>
+        <descriptionOverride>Ask about a quote, the day or the catalogue, or ask for a change, in the person&#x27;s own words. ESM answers from the quote or prepares and prices the change; nothing changes until applied. A question comes back with real choices: ask the person, then call again.</descriptionOverride>
+        <toolName>ask</toolName>
+        <toolTitle>Ask</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_Prepare</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_Prepare</operation>
+        </apiDefinition>
+        <descriptionOverride>Prepares a change through a registered capability; ESM builds and prices it in the background. Nothing on the quote changes. Show the money before and after.</descriptionOverride>
+        <toolName>prepare_change</toolName>
+        <toolTitle>Prepare a change</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_Apply</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_Apply</operation>
+        </apiDefinition>
+        <descriptionOverride>Applies a prepared change through ESM, only when the person asked to apply it. Idempotent: never writes twice.</descriptionOverride>
+        <toolName>apply_change</toolName>
+        <toolTitle>Apply a prepared change</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_Undo</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_Undo</operation>
+        </apiDefinition>
+        <descriptionOverride>Reverses an applied change through ESM, only when the person asked.</descriptionOverride>
+        <toolName>undo_change</toolName>
+        <toolTitle>Undo an applied change</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_Discard</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_Discard</operation>
+        </apiDefinition>
+        <descriptionOverride>Throws away a prepared change; the quote was never changed.</descriptionOverride>
+        <toolName>discard_change</toolName>
+        <toolTitle>Discard a prepared change</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_StartDeal</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_StartDeal</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only: works out whether the customer is a prospect, an existing customer or a renewal, and which start fits.</descriptionOverride>
+        <toolName>start_deal</toolName>
+        <toolTitle>Start a deal</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_PlanFromDocument</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_PlanFromDocument</operation>
+        </apiDefinition>
+        <descriptionOverride>The Quote Planning Agent reads a customer RFP or email into a plan to review; nothing is created. Follow it with plan.</descriptionOverride>
+        <toolName>plan_from_document</toolName>
+        <toolTitle>Plan from a document</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_Plan</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_Plan</operation>
+        </apiDefinition>
+        <descriptionOverride>The plan summary; with apply true (only when the person approved this plan) ESM creates the accepted sites, groups and offers in fixed steps, undoable.</descriptionOverride>
+        <toolName>plan</toolName>
+        <toolTitle>Plan status or apply</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_Fleet</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_Fleet</operation>
+        </apiDefinition>
+        <descriptionOverride>The Fleet Agent prepares mobile lines from &quot;7 PRO+, 20 Enhanced, 8 PRO&quot;: lines per plan, grouped, then each plan priced by ESM. Nothing changes until applied.</descriptionOverride>
+        <toolName>add_mobile_lines</toolName>
+        <toolTitle>Add mobile lines</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_DealDesk</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_DealDesk</operation>
+        </apiDefinition>
+        <descriptionOverride>Discounts waiting for the person&#x27;s decision; a discount&#x27;s margin and risk review; and the person&#x27;s decision (Approve, Reject, Counter) recorded on that exact discount. Never decide on the person&#x27;s behalf.</descriptionOverride>
+        <toolName>deal_desk</toolName>
+        <toolTitle>Deal desk</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_Readiness</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_Readiness</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only: what blocks ordering and what is worth a look, each with a fix, and what ESM will create.</descriptionOverride>
+        <toolName>ready_to_order</toolName>
+        <toolTitle>Ready to order</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_DeskSale</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_DeskSale</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only: the desk sale on a one-site quote (broadband and Digital Voice): basket, meal deal, contract, missing details, checkout and what holds the order. The person makes changes on the Desk sale page.</descriptionOverride>
+        <toolName>desk_sale</toolName>
+        <toolTitle>Desk sale</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmNxT_SiteGroups</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmNxT_SiteGroups</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only: a multi-site quote by site group; each site with its own products, price, distance band, installation planning and readiness; quote approval and last changes. The person makes changes on the Site groups page.</descriptionOverride>
+        <toolName>site_groups</toolName>
+        <toolTitle>Site groups</toolTitle>
+    </tools>
+</McpServerDefinition>

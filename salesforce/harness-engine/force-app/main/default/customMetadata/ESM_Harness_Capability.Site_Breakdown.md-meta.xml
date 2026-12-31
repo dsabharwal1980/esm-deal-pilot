@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Sites by city, group or access</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Checks__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Contract_Version__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">How many sites there are by city, quote group or access technology.</value>
+    </values>
+    <values>
+        <field>Inputs__c</field>
+        <value xsi:type="xsd:string">[{&quot;name&quot;: &quot;by&quot;, &quot;type&quot;: &quot;text&quot;, &quot;options&quot;: [&quot;city&quot;, &quot;group&quot;, &quot;access&quot;], &quot;default&quot;: &quot;access&quot;}, {&quot;name&quot;: &quot;access&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;Only sites with this access&quot;}]</value>
+    </values>
+    <values>
+        <field>Kind__c</field>
+        <value xsi:type="xsd:string">Read</value>
+    </values>
+    <values>
+        <field>Limit_Metric__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Limit__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Output_Schema__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Policy__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Side_Effects__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Sort__c</field>
+        <value xsi:type="xsd:double">3.0</value>
+    </values>
+    <values>
+        <field>Steps__c</field>
+        <value xsi:type="xsd:string">[{&quot;stage&quot;: &quot;read&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Quote&quot;, &quot;op&quot;: &quot;breakdown&quot;, &quot;input&quot;: {&quot;by&quot;: &quot;${inputs.by}&quot;, &quot;access&quot;: &quot;${inputs.access}&quot;}, &quot;output&quot;: &quot;data&quot;}]</value>
+    </values>
+    <values>
+        <field>Surfaces__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Widget__c</field>
+        <value xsi:type="xsd:string">bars</value>
+    </values>
+</CustomMetadata>

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.sfdx/
+.sf/
+__pycache__/
+*.pyc
+.DS_Store

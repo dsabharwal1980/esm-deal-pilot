@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>What if</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Checks__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Contract_Version__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">Only for a question about what would happen (&quot;what if…&quot;, &quot;what would it cost if…&quot;, &quot;how much would…&quot;), never for an instruction to change: if a setting of an offer on the quote changed (for example the contract term to 60 months), ESM works the change out in a working cart with its rules and prices, and the answer gives the monthly, one-time and contract value before and after. Nothing on the quote changes; Apply this prepares the real change.</value>
+    </values>
+    <values>
+        <field>Inputs__c</field>
+        <value xsi:type="xsd:string">[{&quot;name&quot;: &quot;offer&quot;, &quot;type&quot;: &quot;text&quot;, &quot;required&quot;: true, &quot;description&quot;: &quot;Offer on the quote&quot;}, {&quot;name&quot;: &quot;setting&quot;, &quot;type&quot;: &quot;text&quot;, &quot;required&quot;: true, &quot;description&quot;: &quot;\&quot;Setting = value\&quot;, for example \&quot;Contract term = 60 months\&quot;&quot;}, {&quot;name&quot;: &quot;sites&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;Which sites; empty for every line of the offer&quot;}]</value>
+    </values>
+    <values>
+        <field>Kind__c</field>
+        <value xsi:type="xsd:string">Read</value>
+    </values>
+    <values>
+        <field>Limit_Metric__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Limit__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Output_Schema__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Policy__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Side_Effects__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Sort__c</field>
+        <value xsi:type="xsd:double">48.0</value>
+    </values>
+    <values>
+        <field>Steps__c</field>
+        <value xsi:type="xsd:string">[{&quot;stage&quot;: &quot;ground&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Ground&quot;, &quot;op&quot;: &quot;offer&quot;, &quot;input&quot;: {&quot;offer&quot;: &quot;${inputs.offer}&quot;, &quot;onQuote&quot;: true}, &quot;output&quot;: &quot;offer&quot;, &quot;label&quot;: &quot;Find the offer on the quote&quot;}, {&quot;stage&quot;: &quot;ground&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_SiteGroups&quot;, &quot;op&quot;: &quot;sites&quot;, &quot;input&quot;: {&quot;sites&quot;: &quot;${inputs.sites}&quot;}, &quot;output&quot;: &quot;sites&quot;, &quot;label&quot;: &quot;Find the sites&quot;, &quot;when&quot;: &quot;${inputs.sites}&quot;}, {&quot;stage&quot;: &quot;ground&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Edit&quot;, &quot;op&quot;: &quot;lines&quot;, &quot;input&quot;: {&quot;offer&quot;: &quot;${offer}&quot;, &quot;sites&quot;: &quot;${sites}&quot;}, &quot;output&quot;: &quot;lines&quot;, &quot;label&quot;: &quot;Find the lines&quot;}, {&quot;stage&quot;: &quot;ground&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Edit&quot;, &quot;op&quot;: &quot;components&quot;, &quot;input&quot;: {&quot;lines&quot;: &quot;${lines}&quot;, &quot;offerId&quot;: &quot;${offer.id}&quot;}, &quot;output&quot;: &quot;components&quot;, &quot;label&quot;: &quot;Find the bundle components&quot;}, {&quot;stage&quot;: &quot;ground&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Ground&quot;, &quot;op&quot;: &quot;setting&quot;, &quot;input&quot;: {&quot;productIds&quot;: &quot;${components.productIds}&quot;, &quot;setting&quot;: &quot;${inputs.setting}&quot;}, &quot;output&quot;: &quot;setting&quot;, &quot;label&quot;: &quot;Check the setting and value&quot;}, {&quot;stage&quot;: &quot;try&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Edit&quot;, &quot;op&quot;: &quot;prepare&quot;, &quot;input&quot;: {&quot;lines&quot;: &quot;${lines}&quot;, &quot;setting&quot;: &quot;${setting}&quot;, &quot;offer&quot;: &quot;${offer}&quot;}, &quot;output&quot;: &quot;cart&quot;, &quot;label&quot;: &quot;ESM applies its rules and prices it&quot;}, {&quot;stage&quot;: &quot;try&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Answer&quot;, &quot;op&quot;: &quot;whatIf&quot;, &quot;input&quot;: {&quot;cart&quot;: &quot;${cart}&quot;, &quot;setting&quot;: &quot;${setting}&quot;, &quot;sites&quot;: &quot;${inputs.sites}&quot;}, &quot;output&quot;: &quot;data&quot;, &quot;label&quot;: &quot;Before and after&quot;}]</value>
+    </values>
+    <values>
+        <field>Surfaces__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Widget__c</field>
+        <value xsi:nil="true"/>
+    </values>
+</CustomMetadata>

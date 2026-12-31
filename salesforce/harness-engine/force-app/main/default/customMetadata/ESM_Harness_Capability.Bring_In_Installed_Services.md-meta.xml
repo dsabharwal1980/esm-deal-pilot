@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Bring in installed services</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Checks__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Contract_Version__c</field>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">Existing customer: brings the customer&apos;s installed services (ESM installed assets) into the quote as Existing lines with ESM&apos;s asset-to-quote, each on its site, so they can be kept, re-signed (a new contract term with Change a setting) or regraded. Use for &apos;bring in their installed services&apos;, &apos;bring in the Full Fibre 300 services at Store 0124 and Store 0164&apos;.</value>
+    </values>
+    <values>
+        <field>Inputs__c</field>
+        <value xsi:type="xsd:string">[{&quot;name&quot;: &quot;services&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;Which installed offers (for example Full Fibre 300 Essential), or &apos;all&apos;&quot;}, {&quot;name&quot;: &quot;sites&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;At which sites (site names), or empty for every site&quot;}]</value>
+    </values>
+    <values>
+        <field>Kind__c</field>
+        <value xsi:type="xsd:string">Change</value>
+    </values>
+    <values>
+        <field>Limit_Metric__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Limit__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Output_Schema__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Policy__c</field>
+        <value xsi:type="xsd:string">Person</value>
+    </values>
+    <values>
+        <field>Side_Effects__c</field>
+        <value xsi:type="xsd:string">Adds Existing lines through ESM asset-to-quote; undoable while unchanged</value>
+    </values>
+    <values>
+        <field>Sort__c</field>
+        <value xsi:type="xsd:double">205.0</value>
+    </values>
+    <values>
+        <field>Steps__c</field>
+        <value xsi:type="xsd:string">[{&quot;stage&quot;: &quot;try&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_Installed&quot;, &quot;op&quot;: &quot;bringTry&quot;, &quot;input&quot;: {&quot;services&quot;: &quot;${inputs.services}&quot;, &quot;sites&quot;: &quot;${inputs.sites}&quot;}, &quot;output&quot;: &quot;preview&quot;, &quot;label&quot;: &quot;The installed services&quot;}, {&quot;stage&quot;: &quot;apply&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_Installed&quot;, &quot;op&quot;: &quot;bringApply&quot;, &quot;input&quot;: {&quot;preview&quot;: &quot;${preview}&quot;}, &quot;output&quot;: &quot;done&quot;, &quot;label&quot;: &quot;ESM brings them into the quote&quot;, &quot;undo&quot;: {&quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_Installed&quot;, &quot;op&quot;: &quot;bringUndo&quot;, &quot;input&quot;: {&quot;done&quot;: &quot;${done}&quot;}}}, {&quot;stage&quot;: &quot;verify&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_Installed&quot;, &quot;op&quot;: &quot;bringVerify&quot;, &quot;input&quot;: {&quot;preview&quot;: &quot;${preview}&quot;}, &quot;output&quot;: &quot;readBack&quot;}]</value>
+    </values>
+    <values>
+        <field>Surfaces__c</field>
+        <value xsi:type="xsd:string">All</value>
+    </values>
+    <values>
+        <field>Widget__c</field>
+        <value xsi:nil="true"/>
+    </values>
+</CustomMetadata>

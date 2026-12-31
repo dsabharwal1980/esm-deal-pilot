@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+<applicationVisibilities><application>ESM_Deal_Pilot</application><visible>true</visible></applicationVisibilities>
+<classAccesses><apexClass>EsmNxApi</apexClass><enabled>true</enabled></classAccesses>
+<classAccesses><apexClass>EsmCartApi</apexClass><enabled>true</enabled></classAccesses>
+<classAccesses><apexClass>EsmQuoteSetup</apexClass><enabled>true</enabled></classAccesses>
+<classAccesses><apexClass>EsmHarnessApi</apexClass><enabled>true</enabled></classAccesses>
+<description>ESM Deal Pilot (agent-led ESM quote-to-order): app, agents and harness records. Everything runs as the user through ESM.</description>
+<hasActivationRequired>false</hasActivationRequired>
+<label>ESM Deal Pilot User</label>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>vlocity_cmt__Premises__c.ESM_Install_Location__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>vlocity_cmt__Premises__c.ESM_Hazards_Access__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>vlocity_cmt__Premises__c.ESM_Access_Hours__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>vlocity_cmt__Premises__c.ESM_Landlord_Consent__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>vlocity_cmt__Premises__c.ESM_Parking__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>vlocity_cmt__Premises__c.ESM_Power_Near_Hub__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>vlocity_cmt__QuoteMember__c.Sub_Order_Reference__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote.Customer_Order_Reference__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>vlocity_cmt__QuoteMember__c.Site_Group__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Desk__c.Approval_Status__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Desk__c.Quote__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Desk__c.State__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Delegation__c.Attempt__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Delegation__c.Context_Package__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Delegation__c.Outcome_Spec__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Delegation__c.Result__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Delegation__c.Specialist__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Delegation__c.Status__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Enrichment_Row__c.Billing_Id__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Enrichment_Row__c.Customer_Request_Date__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Enrichment_Row__c.Donor_Operator__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Enrichment_Row__c.Link_Token__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Enrichment_Row__c.MSISDN__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Enrichment_Row__c.Member_Ref__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Enrichment_Row__c.Missing_Fields__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Enrichment_Row__c.Number_Type__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Enrichment_Row__c.Quote__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Enrichment_Row__c.SIM_Type__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Enrichment_Row__c.Source__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Enrichment_Row__c.Status__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Enrichment_Row__c.Subscriber__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Approver__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Body__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Channel__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Choices__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Counter_Value__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Decided_At__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Decision_Comment__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Decision__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Discount_Ref__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Quote__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Requested_By__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Requested_Identity__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Slack_Ts__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Status__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Task__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Title__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Type__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Version__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Interaction_Card__c.Write_Intent__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.City__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Created_Record_Id__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Decision__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Group__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Location_Confidence__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Match_Status__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Matched_Ref__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Issue__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Fix__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Fix_Label__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Fix_Confidence__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Note__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Offer_Confidence__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Offer_Suggestions__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Offer__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Postcode__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Raw__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Requested_Service__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Row_No__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Site_Name__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Street__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Plan_Row__c.Suggestions__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Brief__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Budget_Calls__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Calls_Used__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Context_Revision__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Deadline__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Error__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Idempotency_Key__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Kind__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Progress_Text__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Progress__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Quote__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Result__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Seen__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Specialist__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Status__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Surface__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Task__c.Title__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Turn__c.Capability__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Turn__c.Decided_Action__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Turn__c.Detail__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Turn__c.Phase__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Turn__c.Reason_Code__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Turn__c.Validation_Result__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Intent__c.Agent__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Intent__c.Capability__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Intent__c.Harness_Run__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Intent__c.Operation_Key__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Intent__c.Payload_Hash__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Intent__c.Payload__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Intent__c.Prepared_By__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Intent__c.Quote__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Intent__c.Status__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Intent__c.Task__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Intent__c.Title__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Intent__c.Turn__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Outcome__c.Evidence__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Outcome__c.External_Id__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Outcome__c.Intent_Key__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Outcome__c.Status__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>EsmNx_Write_Outcome__c.Write_Intent__c</field><readable>true</readable></fieldPermissions>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>EsmNx_Desk__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>EsmNx_Delegation__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>EsmNx_Enrichment_Row__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>EsmNx_Interaction_Card__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>EsmNx_Plan_Row__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>EsmNx_Task__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>EsmNx_Turn__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>EsmNx_Write_Intent__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>EsmNx_Write_Outcome__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+</PermissionSet>

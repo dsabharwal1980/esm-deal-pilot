@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Number_Type__c</fullName>
+<label>Number Type</label>
+<type>Picklist</type><valueSet><restricted>true</restricted><valueSetDefinition><sorted>false</sorted><value><fullName>Not set</fullName><default>true</default><label>Not set</label></value><value><fullName>Easy number</fullName><default>false</default><label>Easy number</label></value><value><fullName>Defined by operator</fullName><default>false</default><label>Defined by operator</label></value><value><fullName>Prepaid migration</fullName><default>false</default><label>Prepaid migration</label></value><value><fullName>MNP (porting)</fullName><default>false</default><label>MNP (porting)</label></value></valueSetDefinition></valueSet>
+</CustomField>

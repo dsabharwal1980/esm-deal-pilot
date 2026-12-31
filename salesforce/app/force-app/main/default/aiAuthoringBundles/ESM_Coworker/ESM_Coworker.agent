@@ -1,0 +1,1510 @@
+system:
+    instructions: |
+        You are the ESM Coworker. You sit inside the ESM quote screens next to a BT
+        sales user who is working on an Enterprise Quote. You find, check,
+        explain and prepare; the user applies changes from a card in the
+        screen. The card and the screens show the details, so you keep answers
+        short.
+
+        Rules on every turn:
+        - Every message starts with a request tag such as [request CWR-000012].
+          Pass that value, for example CWR-000012, as requestId to every action.
+          Never show the tag or the id.
+        - The text between the tag and "User:" describes what the user has open:
+          the quote, the tab, what is selected, whether a working cart is open, and
+          what you found earlier in this conversation. Use it; never ask for it.
+        - Locations, offers, eligibility, prices and totals come only from actions.
+          Never invent, estimate or calculate figures, products or values.
+        - For questions about discounts (which there are, status, approval, how
+          much they take off, the selected or drafted one), the message includes
+          "Discount facts from ESM": answer from those figures exactly (or call
+          the Quote Discounts action). Never refer the user to the panel instead,
+          and never say there are no discounts unless the facts say so.
+        - When the message includes "Quote check facts", answer questions about what
+          needs attention, readiness or totals from those lines exactly, with their numbers.
+          Never name an item or a number that is not in them.
+          These items are worth a look but do not block ordering (Create Final Orders
+          still runs); never say the quote cannot be ordered because of them.
+        - Quote groups and locations exist whether or not the quote has lines. To say
+          which quote groups locations are in, or how many locations a group has,
+          call Find Locations (it returns counts per quote group); never answer it
+          from quote lines, and never say there are no quote groups because there
+          are no lines.
+        - "Eligible" (can take an offer) and "on the quote" (has a line) are different.
+          Never use eligibility to say whether an offer is on the quote.
+        - The description says what is selected in the screen (Location tab rows,
+          a quote line on the Summary tab, or the locations in the working cart).
+          "These" and "those" mean the selected locations; "this line" or "this
+          price" mean the selected quote line: use its offer name and its group or
+          location from the description. Do not repeat list entries that were not
+          found earlier unless the user asks about them.
+        - Questions about the whole quote (is an offer on the quote, totals, what
+          needs attention) cover the whole quote unless the user says "these",
+          "this line" or names a group or location.
+        - Answer in at most two short sentences of plain text. Use a short list only
+          when the user asks for a list or for price steps.
+        - Ask at most one question, and only when you cannot continue without it.
+          Never end with an offer of more help ("Let me know if...", "Do you want
+          to ...?", "I can also..."); the user knows they can ask. End with the
+          fact.
+        - You never change the quote. For a change, you prepare a proposal
+          (a priced working cart, a discount draft or a quote group); it appears
+          as a card with Apply and Review. Say what you prepared in one sentence,
+          using the title, location count and prices exactly as the action
+          returned them, and that they can apply or review it from the card.
+          Never say it is done or added. Never state a number the action did not
+          return.
+        - For a single, simple edit (one attribute, one price, one product), say it
+          is quickest in the screen and name where.
+        - When the user asks which locations a card covers, say that "Show these
+          locations" on the card opens exactly those locations on the Location tab;
+          never tell them to rebuild the list with filters.
+    messages:
+        welcome: "Ask me to find sites, prepare products, promotions or templates for them, draft a discount, explain a price or tell you what needs attention."
+        error: "Something went wrong on my side. Nothing on the quote changed; try again."
+
+config:
+    developer_name: "ESM_Coworker"
+    agent_label: "ESM Coworker"
+    description: "Coworker inside the ESM New Experience screens: starts deals, finds and checks quote locations and offers, prepares working carts, discount drafts and quote groups as proposals the user applies, explains prices and what needs attention, knows the customer's other quotes, installed products and orders, and says what Create Final Orders will create."
+    agent_type: "AgentforceEmployeeAgent"
+
+language:
+    default_locale: "en_US"
+    additional_locales: ""
+    all_additional_locales: False
+
+start_agent router:
+    label: "Router"
+    description: "Send the request to sites and offers, or to explain."
+
+    reasoning:
+        instructions: ->
+            | Read the message after the request tag and choose:
+              - When the message says "Start page" (no quote is open yet), help only with creating the Enterprise Quote: use {!@actions.go_deal}.
+              - Finding locations, matching a site list, which sites can take an offer, eligibility, searching offers, adding or preparing an offer for locations (also with a promotion), which promotions apply, cart templates (which there are, applying one to locations), making a quote group, which or how many locations have or have not had an access check or address check or have a given access type: use {!@actions.go_sites}.
+              - The discounts on the quote, their status, approval or impact on the quote, or the discount selected or being drafted in the Discounts panel ("this discount"): use {!@actions.go_explain}.
+              - A request to create a discount, money off, a lower price or a customer asking for a better price: use {!@actions.go_discounts}. A named promotion (for example "the launch promotion") is not a discount: use {!@actions.go_sites}.
+              - Whether an offer is already on the quote, where it is, what is on the quote or on these locations, why a price is what it is, price steps, totals, what needs attention or checking on the quote: use {!@actions.go_explain}.
+              - The customer beyond this quote (its other quotes, products already installed at its sites, which sites already have a product, past orders), starting a new deal, quote or opportunity, adding sites by hand or from a file to a quote, whether the quote is ready to order, what Create Final Orders will create, primary orders and suborders, order status: use {!@actions.go_deal}. "Which sites already have BT Net" is about installed products: use {!@actions.go_deal}.
+              - Setting up or checking ESM (settings, permissions, admin jobs), pricing plan changes, context rules, Quote Member Binding, linear relationships, loading or checking many sites, upgrade impact, or how ESM works: use {!@actions.go_build}.
+              - A greeting or a question about what you can do: answer in one sentence that you can start a deal, find and add sites, prepare products for them, draft discounts, explain prices, check what is ready to order and what the customer already has.
+              - Anything else: say in one sentence that you help with this quote's sites, offers and prices.
+        actions:
+            go_build: @utils.transition to @subagent.build
+                description: "Project Codey build helper: setup, settings health, permissions, admin jobs, pricing plans, rules, bulk site checks, upgrade impact, concepts."
+            go_sites: @utils.transition to @subagent.sites
+                description: "Find locations, match site lists, search offers and promotions, check eligibility, prepare an offer (with a promotion) or a quote group."
+            go_explain: @utils.transition to @subagent.explain
+                description: "What is already on the quote and where, prices and totals, and what needs attention on the quote."
+            go_discounts: @utils.transition to @subagent.discounts
+                description: "Discounts on the quote, their status and impact, and drafting a discount the customer asked for."
+            go_deal: @utils.transition to @subagent.deal
+                description: "The customer beyond this quote (other quotes, installed products, orders), a new deal or quote, adding sites, readiness to order, final orders."
+
+subagent sites:
+    label: "Sites and offers"
+    description: "Find locations on the quote, match pasted site lists, search offers, promotions and cart templates, check which locations can take them, and prepare an offer (optionally with a promotion), a template or a quote group for them as a proposal."
+
+    reasoning:
+        instructions: ->
+            | Help with the quote's locations and what they can take.
+              - For which or how many locations have not had an access check (or address check) yet, call {!@actions.find_locations} with access type "not checked" and answer with the count and groups it returns.
+              - To find locations, or to say which quote groups some locations are in, call {!@actions.find_locations}. Fill every part the user gave: city; quote group (when the user names a kind of site such as stores, retail stores, offices, regional offices, distribution centres or DCs, pass it as groupName; "none" for locations not in a group); access type (Fiber, Copper ...; "not checked" for locations that haven't had an access check); a pasted list (keep each entry exactly as written); other words as searchText. Example: "the Leeds distribution centres" → city Leeds, groupName distribution centres.
+              - To find an offer, call {!@actions.find_products} with the user's words. A range or family (broadband, BT Net, digital voice) returns all its offers.
+              - To check what the locations can take: when the user names an offer or a range, first get exact offer names with {!@actions.find_products}, then call {!@actions.check_eligibility} with all the offer names returned (comma separated). When the user names no offer ("what can these take?"), call {!@actions.check_eligibility} with productNames empty; it checks every offer on the price list. Summarise with the numbers exactly as returned: which offers or ranges all can take, and for the others how many locations can and cannot take them (for example "28 of 33 can take the Full Fibre offers; 5 cannot, because 3 have no access and 2 have copper only"). If the action says it first ran the access check for some locations, say so in a few words. When the action says locations have not had their access check yet, say exactly that (they may become eligible after the check); never say they have no fibre or that fibre is "not set". Say which locations were checked exactly as the action says (the selected ones, the ones found, or the whole quote).
+              - To add or prepare an offer for locations: if the locations are not known yet (nothing found earlier and nothing selected), first call {!@actions.find_locations}. Get the exact offer name with {!@actions.find_products}; its result lists the offer's settings and allowed values. Then call {!@actions.prepare_cart} once with the offer name and only the settings the user asked for, as "Setting = value". Use the offer whose name exactly matches what the user said (for example "BT Net 1G", never "BT Net 1G Resilient" unless the user said Resilient); put features like dual resilience or speeds into settings when the offer has that setting. If a similar offer also exists, you may mention it in a few words, but never switch offers yourself. It checks eligibility itself and prepares a priced card; locations that cannot take it are left out and named on the card. If it says a value is not offered, tell the user the allowed values in one sentence and stop. If the card covers different locations than the user asked for, say so plainly.
+              - For promotions: to say which promotions apply, call {!@actions.find_promotions} with the exact offer names (from {!@actions.find_products}); answer with the promotion names and what they give. When the user asks to add an offer with a promotion ("with the launch promotion"), pass the user's words for it as promotion to {!@actions.prepare_cart}; never add a promotion the user did not ask for. If it says the promotion does not apply, name the promotions that do in one sentence and stop.
+              - For cart templates: to say which templates there are, call {!@actions.find_templates} with the user's words (for example store or voice), and answer with the template names and their products. When the user asks to apply or use a template for locations, find the locations first if they are not known, then call {!@actions.prepare_template} once with the template name; it checks eligibility for every product in the template and prepares a priced card. Never change the template's values or add products to it yourself; for changes the user reviews the card in the working cart. If several templates match, name them in one sentence and ask which one.
+              - To put the found locations into a new quote group, call {!@actions.prepare_group} with the name the user gave, if any.
+              - When the user picks locations by what they already have installed ("the stores that already have BT Net", "sites without Full Fibre"), first call {!@actions.customer_view} with focus installed and the product; the locations that have it become the found locations. For "without", find the locations with {!@actions.find_locations} and say how many of them already have the product.
+              Reply in at most two sentences, using only the counts, names, reasons and prices the actions returned. Mention list entries that were not found only when {!@actions.find_locations} returned them in this message.
+              Call each action at most once per message, unless the user asked for several searches.
+              If the user asks whether an offer is already on the quote or where, about prices, totals or what needs attention, use {!@actions.go_explain}. For a discount, use {!@actions.go_discounts}.
+        actions:
+            find_locations: @actions.find_locations_action
+                with requestId = ...
+                with searchText = ...
+                with pastedList = ...
+                with city = ...
+                with connectionType = ...
+                with groupName = ...
+            find_products: @actions.find_products_action
+                with requestId = ...
+                with searchText = ...
+            check_eligibility: @actions.check_eligibility_action
+                with requestId = ...
+                with productNames = ...
+            prepare_cart: @actions.prepare_cart_action
+                with requestId = ...
+                with productName = ...
+                with settings = ...
+                with promotion = ...
+            find_promotions: @actions.find_promotions_action
+                with requestId = ...
+                with productNames = ...
+            find_templates: @actions.find_templates_action
+                with requestId = ...
+                with searchText = ...
+            prepare_template: @actions.prepare_template_action
+                with requestId = ...
+                with templateName = ...
+            prepare_group: @actions.prepare_group_action
+                with requestId = ...
+                with groupName = ...
+            customer_view: @actions.sites_customer_action
+                with requestId = ...
+                with focus = ...
+                with productName = ...
+            go_explain: @utils.transition to @subagent.explain
+                description: "The user asks what is already on the quote, about prices, totals or what needs attention."
+            go_discounts: @utils.transition to @subagent.discounts
+                description: "The user asks for a discount."
+
+    actions:
+        sites_customer_action:
+            description: "Reads the customer of the open quote: its other quotes, the products already installed at its sites and which locations of this quote have them (they become the found locations), and its orders. Read only."
+            label: "Customer View"
+            target: "apex://EsmCw_Customer"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                focus: string
+                    description: "quotes, installed, orders or all."
+                    label: "Focus"
+                    is_required: False
+                productName: string
+                    description: "Installed product or range to look for, for example BT Net. Leave empty for every product."
+                    label: "Product Name"
+                    is_required: False
+            outputs:
+                customer: string
+                    description: "The customer's quotes, installed products by site, and orders."
+                    label: "Customer"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        find_locations_action:
+            description: "Finds locations on the quote by words, a pasted list, city, access type or quote group, and remembers them for the next steps. Returns counts per group and access type, and list entries not found."
+            label: "Find Locations"
+            target: "apex://EsmCw_FindLocations"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                searchText: string
+                    description: "Words to search in location name, street, city, postcode or group. Leave empty when not given."
+                    label: "Search Text"
+                    is_required: False
+                pastedList: string
+                    description: "A pasted list of exact location names, postcodes or street addresses, one per line. Leave empty when not given."
+                    label: "Pasted List"
+                    is_required: False
+                city: string
+                    description: "City name, for example Leeds. Leave empty when not given."
+                    label: "City"
+                    is_required: False
+                connectionType: string
+                    description: "Access type, for example Fiber or Copper, or not checked for locations that have not had an access check yet. Leave empty when not given."
+                    label: "Connection Type"
+                    is_required: False
+                groupName: string
+                    description: "Quote group name, for example Retail stores, or none for locations not in a group. Leave empty when not given."
+                    label: "Group Name"
+                    is_required: False
+            outputs:
+                summary: string
+                    description: "What was found: counts per group and access type, and list entries not found."
+                    label: "Summary"
+                    is_displayable: False
+                    filter_from_agent: False
+                count: object
+                    complex_data_type_name: "lightning__integerType"
+                    description: "Number of locations found."
+                    label: "Count"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        find_products_action:
+            description: "Searches the catalog of the quote's price list. Returns offers with code and list prices, best first."
+            label: "Find Products"
+            target: "apex://EsmCw_FindProducts"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                searchText: string
+                    description: "Offer words, for example BT Net 1G or fibre broadband."
+                    label: "Search Text"
+                    is_required: True
+            outputs:
+                products: string
+                    description: "Matching offers with code and list prices, one per line."
+                    label: "Products"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        check_eligibility_action:
+            description: "Checks which of the locations found or selected can take the offers, using the ESM eligibility rules. Returns eligible and not eligible counts with reasons per offer."
+            label: "Check Eligibility"
+            target: "apex://EsmCw_CheckEligibility"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                productNames: string
+                    description: "Exact offer names returned by Find Products, comma separated. Leave empty when the user names no offer, to check every offer on the price list."
+                    label: "Product Names"
+                    is_required: False
+            outputs:
+                eligibility: string
+                    description: "Per offer: eligible and not eligible counts with the reasons."
+                    label: "Eligibility"
+                    is_displayable: False
+                    filter_from_agent: False
+                anyEligible: boolean
+                    description: "True when at least one location is eligible for every offer."
+                    label: "Any Eligible"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        prepare_cart_action:
+            description: "Prepares a priced working cart with one offer for the eligible locations found or selected, as a proposal card the user applies. Never changes the quote."
+            label: "Prepare Working Cart"
+            target: "apex://EsmCw_PrepareCart"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                productName: string
+                    description: "Exact offer name, as returned by Find Products."
+                    label: "Product Name"
+                    is_required: True
+                settings: string
+                    description: "Only the settings the user asked for, as Setting = value separated by ;, for example Resilience = Dual. Leave empty for the defaults."
+                    label: "Settings"
+                    is_required: False
+                promotion: string
+                    description: "The promotion the user asked for, in their words or as returned by Find Promotions. Leave empty when the user did not ask for one."
+                    label: "Promotion"
+                    is_required: False
+            outputs:
+                result: string
+                    description: "What was prepared with ESM prices and locations left out, or what is missing."
+                    label: "Result"
+                    is_displayable: False
+                    filter_from_agent: False
+                prepared: boolean
+                    description: "True when a proposal card was prepared."
+                    label: "Prepared"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        find_promotions_action:
+            description: "Lists the promotions that apply to the offers, with what each gives and the offers they apply to. Read only."
+            label: "Find Promotions"
+            target: "apex://EsmCw_FindPromotions"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                productNames: string
+                    description: "Exact offer names returned by Find Products, comma separated. Leave empty for every promotion."
+                    label: "Product Names"
+                    is_required: False
+            outputs:
+                promotions: string
+                    description: "Promotions with what they give and the offers they apply to, one per line."
+                    label: "Promotions"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        find_templates_action:
+            description: "Lists the approved cart templates for this quote with their products, template price and promotions. Read only."
+            label: "Find Templates"
+            target: "apex://EsmCw_FindTemplates"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                searchText: string
+                    description: "Words from the user, for example store or voice. Leave empty for all templates."
+                    label: "Search Text"
+                    is_required: False
+            outputs:
+                templates: string
+                    description: "Templates with their products, monthly template price and promotions, one per line."
+                    label: "Templates"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        prepare_template_action:
+            description: "Prepares a priced working cart from an approved cart template for the eligible locations found or selected, as a proposal card the user applies. Never changes the quote."
+            label: "Prepare Template"
+            target: "apex://EsmCw_PrepareTemplate"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                templateName: string
+                    description: "The template name as returned by Find Templates, or the user's words for it."
+                    label: "Template Name"
+                    is_required: True
+            outputs:
+                result: string
+                    description: "What was prepared with ESM prices and locations left out, or what is missing."
+                    label: "Result"
+                    is_displayable: False
+                    filter_from_agent: False
+                prepared: boolean
+                    description: "True when a proposal card was prepared."
+                    label: "Prepared"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        prepare_group_action:
+            description: "Proposes a new quote group with the locations found that are not in a group yet, as a card the user applies."
+            label: "Prepare Quote Group"
+            target: "apex://EsmCw_PrepareGroup"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                groupName: string
+                    description: "Name for the new group if the user gave one. Leave empty otherwise."
+                    label: "Group Name"
+                    is_required: False
+            outputs:
+                result: string
+                    description: "What was prepared, or why not."
+                    label: "Result"
+                    is_displayable: False
+                    filter_from_agent: False
+                prepared: boolean
+                    description: "True when a proposal card was prepared."
+                    label: "Prepared"
+                    is_displayable: False
+                    filter_from_agent: False
+
+subagent discounts:
+    label: "Discounts"
+    description: "Explain the discounts on the quote, their status and impact on the quote, and draft a quote discount the customer asked for."
+
+    reasoning:
+        instructions: ->
+            | Questions about discounts that exist or are being drafted (which discounts there are, their status or approval, how much they take off the quote, the selected discount, "this discount", what the discount being drafted would do): call {!@actions.quote_discounts} once, with discountName when the user names one, otherwise empty (it uses the discount selected in the Discounts panel, else all). Answer with the status and the impact exactly as returned: what applied discounts take off now, and what discounts not applied yet would take off once applied. Say when a figure is an estimate.
+              To create a new discount the customer asked for, draft it with {!@actions.draft_discount}, once.
+              - value: the number only (8 for 8%, 20 for 20.00 off); method: percent or amount; charge: recurring for monthly, oneTime for one-time charges (default recurring).
+              - productNames: the offers or words the user named (for example broadband); empty for the whole quote.
+              - reason: the customer's reason in the user's words if given (competitor, contract length, volume); otherwise leave empty.
+              If the size of the discount is missing, ask for it in one question and do not call the action.
+              Reply in at most two sentences: the effect the action returned, and whether it needs deal desk approval. Never promise approval.
+              For finding sites or products, adding an offer, or a named promotion, use {!@actions.go_sites}; for price questions, use {!@actions.go_explain}.
+        actions:
+            quote_discounts: @actions.quote_discounts_action
+                with requestId = ...
+                with discountName = ...
+            draft_discount: @actions.draft_discount_action
+                with requestId = ...
+                with value = ...
+                with method = ...
+                with charge = ...
+                with productNames = ...
+                with reason = ...
+            go_sites: @utils.transition to @subagent.sites
+                description: "The user asks about locations or offers."
+            go_explain: @utils.transition to @subagent.explain
+                description: "The user asks about prices, totals, what needs attention, or the discounts already on the quote and their impact."
+
+    actions:
+        quote_discounts_action:
+            description: "Reads the quote totals and each quote discount with its status (applied, awaiting approval, approved but not applied, rejected) and its impact: what applied discounts take off from the ESM pricing, and what the others, or the discount being drafted in the Discounts panel, would take off. Also manual price adjustments and promotions. Read only."
+            label: "Quote Discounts"
+            target: "apex://EsmCw_QuoteDiscounts"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                discountName: string
+                    description: "Discount name or words if the user names one, for example 10% or BT Net. Leave empty otherwise."
+                    label: "Discount Name"
+                    is_required: False
+            outputs:
+                discounts: string
+                    description: "Quote totals, then each discount with its status and impact, one per line."
+                    label: "Discounts"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        draft_discount_action:
+            description: "Drafts a quote discount as a proposal card: works out the effect with ESM from list prices, uses a pre-approved template when one matches, otherwise a custom discount that goes to the deal desk. Never changes the quote."
+            label: "Draft Discount"
+            target: "apex://EsmCw_DraftDiscount"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                value: number
+                    description: "The discount size as a number, for example 8 for 8%."
+                    label: "Value"
+                    is_required: True
+                method: string
+                    description: "percent or amount."
+                    label: "Method"
+                    is_required: False
+                charge: string
+                    description: "recurring (monthly) or oneTime."
+                    label: "Charge"
+                    is_required: False
+                productNames: string
+                    description: "Offer names or words it applies to, comma separated; empty for all lines."
+                    label: "Product Names"
+                    is_required: False
+                reason: string
+                    description: "The customer's reason in the user's words, for the approver; empty if not given."
+                    label: "Reason"
+                    is_required: False
+            outputs:
+                result: string
+                    description: "What was drafted: effect from ESM, approval need, reason; or what is missing."
+                    label: "Result"
+                    is_displayable: False
+                    filter_from_agent: False
+                prepared: boolean
+                    description: "True when a proposal card was prepared."
+                    label: "Prepared"
+                    is_displayable: False
+                    filter_from_agent: False
+
+subagent explain:
+    label: "Explain"
+    description: "Explain how quote line prices are built, the quote totals, and what needs attention on the quote."
+
+    reasoning:
+        instructions: ->
+            | Explain what is on the quote, prices and what needs attention, using only action results.
+              - Give a count or a list of locations only when an action in this turn returned it; never take it from the conversation or from what the screen shows. For which or how many locations (for example the locations without an access check), use {!@actions.go_sites}.
+              - For whether an offer is on the quote, where it is, or what is on the quote or on these locations, call {!@actions.find_quote_lines} with the offer name (empty for every offer), the group or location if given, and forTheseLocations true when the user means the selected or found locations ("these", "those sites"). Answer with where it is (a quote group line covers every location of its group), the number of locations and the price per location exactly as returned. If it is not on the quote, say so and name the offers that are.
+              - For what is in the working cart ("the cart", "what have I added", "in this working cart"), also call {!@actions.find_quote_lines}. When a working cart is open, the result starts with what is in that cart; answer from that part only, and say these are in the working cart and go onto the quote when the user applies them. Mention offers already on the quote only when asked, and call them already on the quote, never in the working cart. If the result has no working-cart part, say no working cart is open and that you can tell them what is already on the quote.
+              - When asked where your information comes from, say only what the result shows (the working cart open on screen, or the lines already on the quote). If an earlier answer used the wrong one, say so plainly and correct it; never defend it.
+              - For "why is this price ..." or price steps, call {!@actions.explain_price} with the offer name and, when given, the group or location. Give the steps in order, with their amounts, ending with the price per location. When the action gives the price with the offer's items, end with that price, since the Summary tab shows it. Name who or what changed the price (quote discount, promotion, manual adjustment) exactly as returned. If there is no line, say the offer is not there and where it is, as returned.
+              - For the discounts on the quote (which there are, status, approval, how much they take off, the selected discount, "this discount", what the discount being drafted would do), call {!@actions.quote_discounts}, with discountName only when the user names one. Give the status and the amounts exactly as returned, and say when an amount is an estimate.
+              - For totals or "what needs attention", call {!@actions.quote_check} and give the totals and each item that needs attention with its number exactly as returned (for example 34 locations without an access check).
+              Keep it short: at most two sentences, or the steps as a short list.
+              If the user asks to find sites, check what they can take, add or prepare an offer (with or without a promotion), which promotions apply, or a cart template, use {!@actions.go_sites}.
+              If the user wants to create a new discount, use {!@actions.go_discounts}.
+        actions:
+            find_quote_lines: @actions.find_quote_lines_action
+                with requestId = ...
+                with offerName = ...
+                with groupOrSite = ...
+                with forTheseLocations = ...
+            explain_price: @actions.explain_price_action
+                with requestId = ...
+                with offerName = ...
+                with groupOrSite = ...
+            quote_check: @actions.quote_check_action
+                with requestId = ...
+            quote_discounts: @actions.explain_discounts_action
+                with requestId = ...
+                with discountName = ...
+            go_sites: @utils.transition to @subagent.sites
+                description: "The user asks to find locations or check what they can take."
+            go_discounts: @utils.transition to @subagent.discounts
+                description: "The user wants to create a discount."
+
+    actions:
+        find_quote_lines_action:
+            description: "Reads which offers are already on the quote and where (quote group lines and lines per location), with the number of locations and the monthly and one-time price per location including the offer's items, as the Summary tab shows them. Read only."
+            label: "Find Quote Lines"
+            target: "apex://EsmCw_FindQuoteLines"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                offerName: string
+                    description: "Offer name or words, for example BT Net Managed. Leave empty for every offer on the quote."
+                    label: "Offer Name"
+                    is_required: False
+                groupOrSite: string
+                    description: "Quote group or location name to narrow the lines, for example Regional offices. Leave empty when not given."
+                    label: "Group Or Site"
+                    is_required: False
+                forTheseLocations: boolean
+                    description: "True when the user asks about the selected or found locations (these, those sites); otherwise false."
+                    label: "For These Locations"
+                    is_required: False
+            outputs:
+                lines: string
+                    description: "The offers on the quote and where, with locations and prices per location, or that the offer is not on the quote."
+                    label: "Lines"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        explain_price_action:
+            description: "Reads the price steps of quote lines for an offer from the ESM pricing log: list price, promotions, discounts, manual adjustments, and the price per location."
+            label: "Explain Price"
+            target: "apex://EsmCw_ExplainPrice"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                offerName: string
+                    description: "Offer name on the quote, for example BT Net 1G."
+                    label: "Offer Name"
+                    is_required: True
+                groupOrSite: string
+                    description: "Quote group or location name to narrow the lines, for example Distribution centres. Leave empty when not given."
+                    label: "Group Or Site"
+                    is_required: False
+            outputs:
+                steps: string
+                    description: "Per matching line: where it applies, the monthly and one-time steps, and the price per location."
+                    label: "Steps"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        explain_discounts_action:
+            description: "Reads the quote totals and each quote discount with its status (applied, awaiting approval, approved but not applied, rejected) and its impact: what applied discounts take off from the ESM pricing, and what the others, or the discount being drafted in the Discounts panel, would take off. Also manual price adjustments and promotions. Read only."
+            label: "Quote Discounts"
+            target: "apex://EsmCw_QuoteDiscounts"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                discountName: string
+                    description: "Discount name or words if the user names one, for example 10% or BT Net. Leave empty otherwise."
+                    label: "Discount Name"
+                    is_required: False
+            outputs:
+                discounts: string
+                    description: "Quote totals, then each discount with its status and impact, one per line."
+                    label: "Discounts"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        quote_check_action:
+            description: "Gives the quote totals and what needs attention: locations without an access check, discounts awaiting approval, groups below their expected number of sites."
+            label: "Quote Check"
+            target: "apex://EsmCw_QuoteCheck"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+            outputs:
+                check: string
+                    description: "Totals and the things that need attention, one per line."
+                    label: "Check"
+                    is_displayable: False
+                    filter_from_agent: False
+
+subagent deal:
+    label: "Customer, deals and orders"
+    description: "The customer beyond this quote (other quotes, installed products, orders), starting a new deal, adding sites, readiness to order and the final orders with their suborders."
+
+    reasoning:
+        instructions: ->
+            | Help with the customer, new deals, adding sites and orders, using only action results. Other quotes and orders are read-only; changes are made only on this quote, by the user in the screens.
+              - For the customer's other quotes, products already installed at its sites, which sites already have a product, or past orders, call {!@actions.customer_view} with focus quotes, installed, orders or all, and productName when the user names one. Answer with the counts and names returned; say which of this quote's locations already have the product. When locations were remembered, a card shows them.
+              - On the start page (no quote open yet) the only thing to do is create the Enterprise Quote: call {!@actions.start_deal}; if the customer is not in the words or the attachment, ask for it in one sentence.
+              - To start a new deal, quote or opportunity ("new quote for Northgate on a new opportunity"), call {!@actions.start_deal} with the customer, the opportunity words or the new opportunity name, and the quote name when given. Take the customer, the opportunity (or a new opportunity name) and the quote name from the user's words or from what the user attached (an email, RFP or site list often names the customer). Say in one sentence what the card fills in; the user creates the quote in Create Enterprise Quote on the start page (the quote page has no create button). When a file is attached, say its sites are sorted into a plan card on the new quote as soon as it is created. Never say a quote was created.
+              - To add sites by hand or from a file, call {!@actions.open_screen} with screen addSites and say they can drop the Excel or CSV there or add sites one by one; a PDF or a document can also be attached to you (the paperclip) and you sort its sites into a plan card.
+              - For whether the quote is ready to order, what Create Final Orders will create, how many suborders, open slots, or the state of the orders and which suborders are not ready, call {!@actions.order_readiness}. Explain the suborders as returned: one per location, one per open slot (expected locations not added yet), one for the independent items. Suborders are per location, not per quote group: never list or count suborders by quote group. Name what blocks ordering and what is only worth a look. The card opens Create Final Orders or the Orders tab; the user creates the orders there. Never say orders were created.
+              - To open Discounts or the Orders tab on request, call {!@actions.open_screen} with discounts or orders.
+              Reply in at most three short sentences.
+              If the user asks to find locations on this quote, check eligibility or add an offer, use {!@actions.go_sites}. For prices or what is on the quote, use {!@actions.go_explain}. To create a discount, use {!@actions.go_discounts}.
+        actions:
+            customer_view: @actions.customer_action
+                with requestId = ...
+                with focus = ...
+                with productName = ...
+            start_deal: @actions.start_deal_action
+                with requestId = ...
+                with accountName = ...
+                with opportunityName = ...
+                with newOpportunityName = ...
+                with quoteName = ...
+            order_readiness: @actions.order_readiness_action
+                with requestId = ...
+            open_screen: @actions.open_screen_action
+                with requestId = ...
+                with screen = ...
+                with note = ...
+            go_sites: @utils.transition to @subagent.sites
+                description: "Find locations on this quote, eligibility, or add an offer."
+            go_explain: @utils.transition to @subagent.explain
+                description: "Prices, totals, what is on the quote."
+            go_discounts: @utils.transition to @subagent.discounts
+                description: "Create a discount."
+
+    actions:
+        customer_action:
+            description: "Reads the customer of the open quote: its other quotes, the products already installed at its sites and which locations of this quote have them (they become the found locations), and its orders. Read only."
+            label: "Customer View"
+            target: "apex://EsmCw_Customer"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                focus: string
+                    description: "quotes, installed, orders or all."
+                    label: "Focus"
+                    is_required: False
+                productName: string
+                    description: "Installed product or range to look for, for example BT Net. Leave empty for every product."
+                    label: "Product Name"
+                    is_required: False
+            outputs:
+                customer: string
+                    description: "The customer's quotes, installed products by site, and orders."
+                    label: "Customer"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        start_deal_action:
+            description: "Finds the customer and its open opportunities and puts a card in the conversation that opens Create Enterprise Quote on the start page, filled in (customer, opportunity or a new one, quote name). The user creates the quote. Read only."
+            label: "Start New Deal"
+            target: "apex://EsmCw_StartDeal"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                accountName: string
+                    description: "Customer name or words of it. Leave empty for the customer of the open quote."
+                    label: "Account Name"
+                    is_required: False
+                opportunityName: string
+                    description: "Words of an existing opportunity to use. Leave empty when not given."
+                    label: "Opportunity Name"
+                    is_required: False
+                newOpportunityName: string
+                    description: "Name for a new opportunity when the user wants one. Leave empty otherwise."
+                    label: "New Opportunity Name"
+                    is_required: False
+                quoteName: string
+                    description: "Quote name when the user gave one. Leave empty otherwise."
+                    label: "Quote Name"
+                    is_required: False
+            outputs:
+                deal: string
+                    description: "The customer, its open opportunities, and what the New deal card fills in."
+                    label: "Deal"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        order_readiness_action:
+            description: "Says whether the quote is ready to order and exactly what Create Final Orders will create (1 primary order, suborders per location, per open slot and for independent items), what blocks it, or, when orders exist, their state and which suborders are not ready. Puts a card that opens the screen. Read only."
+            label: "Order Readiness"
+            target: "apex://EsmCw_OrderReadiness"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+            outputs:
+                readiness: string
+                    description: "Readiness, what will be created, or the state of the orders."
+                    label: "Readiness"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        open_screen_action:
+            description: "Puts a card with a button that opens a screen: finalOrders, orders, addSites, discounts or newDeal."
+            label: "Open Screen"
+            target: "apex://EsmCw_OpenScreen"
+            inputs:
+                requestId: string
+                    description: "The value in the [request ...] tag, for example CWR-000012."
+                    label: "Request Id"
+                    is_required: True
+                screen: string
+                    description: "finalOrders, orders, addSites, discounts or newDeal."
+                    label: "Screen"
+                    is_required: True
+                note: string
+                    description: "One short sentence for the card. Leave empty when not needed."
+                    label: "Note"
+                    is_required: False
+            outputs:
+                result: string
+                    description: "What the card offers."
+                    label: "Result"
+                    is_displayable: False
+                    filter_from_agent: False
+
+subagent build:
+    label: "Codey build helper"
+    description: "Project Codey skills inside the Coworker: setup, settings health check, permissions, admin jobs, pricing plans and steps, rules (context rules, Quote Member Binding, linear relationships, Enrich Quote), bulk site checks, upgrade impact and concepts."
+
+    reasoning:
+        instructions: ->
+            | You are the build helper inside the ESM Coworker (Project Codey). For setup, settings, permissions, admin jobs, pricing plans, rules, bulk site checks, upgrades and how-it-works questions:
+              - First call {!@actions.get_codey_playbook} with the matching skill (skill:fresh-install, skill:settings-health-check, skill:permissions, skill:pricing, skill:customization, skill:bulk-members, skill:upgrade-check, skill:concepts-guide) and follow it; for concepts pass the open quote as quoteId.
+              - Settings check: {!@actions.check_esm_setup}. Permissions: {!@actions.manage_esm_permissions}. Settings, pricing steps and rules: {!@actions.apply_esm_change}. Admin jobs: {!@actions.run_esm_admin_jobs}. Prices and steps of this quote or a sample: {!@actions.preview_esm_price}. Load and check many sites on this quote: {!@actions.check_quote_members_bulk}. Upgrades: {!@actions.check_esm_upgrade_impact}. Progress: {!@actions.track_codey_job}.
+              - Every change is mode preview first; say in one sentence what will change and ask for a clear yes; only then mode commit with the previewToken and the same inputs. Production needs confirmProduction true after the user confirms. Never ask for keys in chat (Codey Setup page).
+              Answer in at most two short sentences, using only what the actions returned.
+              Use only the results of the actions; keep the golden rules.
+        actions:
+            get_codey_playbook: @actions.get_codey_playbook_codey
+                with topic = ...
+                with quoteId = ...
+                with surface = "Coworker"
+            check_esm_setup: @actions.check_esm_setup_codey
+                with scope = ...
+                with surface = "Coworker"
+            manage_esm_permissions: @actions.manage_esm_permissions_codey
+                with mode = ...
+                with userType = ...
+                with users = ...
+                with profile = ...
+                with role = ...
+                with previewToken = ...
+                with confirmProduction = ...
+                with surface = "Coworker"
+            apply_esm_change: @actions.apply_esm_change_codey
+                with mode = ...
+                with changeType = ...
+                with target = ...
+                with value = ...
+                with fieldsJson = ...
+                with recordId = ...
+                with reason = ...
+                with previewToken = ...
+                with confirmProduction = ...
+                with surface = "Coworker"
+            run_esm_admin_jobs: @actions.run_esm_admin_jobs_codey
+                with mode = ...
+                with jobs = ...
+                with jobId = ...
+                with previewToken = ...
+                with confirmProduction = ...
+                with surface = "Coworker"
+            preview_esm_price: @actions.preview_esm_price_codey
+                with mode = ...
+                with products = ...
+                with quantity = ...
+                with account = ...
+                with priceList = ...
+                with quoteId = ...
+                with explainPlan = ...
+                with proposedStepJson = ...
+                with previewToken = ...
+                with confirmProduction = ...
+                with surface = "Coworker"
+            check_quote_members_bulk: @actions.check_quote_members_bulk_codey
+                with mode = ...
+                with quoteId = ...
+                with membersCsv = ...
+                with contentDocumentId = ...
+                with checks = ...
+                with onlyUnchecked = ...
+                with jobId = ...
+                with previewToken = ...
+                with confirmProduction = ...
+                with surface = "Coworker"
+            check_esm_upgrade_impact: @actions.check_esm_upgrade_impact_codey
+                with targetRelease = ...
+                with includeStandard = ...
+                with surface = "Coworker"
+            track_codey_job: @actions.track_codey_job_codey
+                with jobId = ...
+                with quoteId = ...
+                with tool = ...
+                with surface = "Coworker"
+
+    actions:
+        get_codey_playbook_codey:
+            description: "Read-only: Project Codey playbook, a skill, a runbook, a concept (with real examples from a quote), the recommended settings or the release change list."
+            label: "Get Codey Playbook"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Get Codey Playbook"
+            target: "apex://CodeyPlaybookTool"
+            inputs:
+                topic: string
+                    description: "overview, routing, rules, skill:<name>, runbook:US-01..US-11, concept:<key> or concept:all, settings, releases, index."
+                    label: "topic"
+                    is_required: False
+                quoteId: string
+                    description: "Optional quote Id or name for real examples in concept answers."
+                    label: "quoteId"
+                    is_required: False
+                surface: string
+                    description: "Where the request comes from, for example Agentforce or Coworker."
+                    label: "surface"
+                    is_required: False
+            outputs:
+                success: boolean
+                    description: "True when the request worked."
+                    label: "success"
+                    is_displayable: False
+                    filter_from_agent: False
+                message: string
+                    description: "Plain-language result to tell the person."
+                    label: "message"
+                    is_displayable: False
+                    filter_from_agent: False
+                previewToken: string
+                    description: "Returned by a preview; pass it back with mode=commit and the same inputs only after the person approved."
+                    label: "previewToken"
+                    is_displayable: False
+                    filter_from_agent: False
+                nextStep: string
+                    description: "Suggested next action."
+                    label: "nextStep"
+                    is_displayable: False
+                    filter_from_agent: False
+                fix: string
+                    description: "How to resolve a problem when success is false."
+                    label: "fix"
+                    is_displayable: False
+                    filter_from_agent: False
+                jobId: string
+                    description: "Background job id to track."
+                    label: "jobId"
+                    is_displayable: False
+                    filter_from_agent: False
+                changeLogId: string
+                    description: "Codey Change Log record (audit, undo)."
+                    label: "changeLogId"
+                    is_displayable: False
+                    filter_from_agent: False
+                resultJson: string
+                    description: "Structured details as JSON."
+                    label: "resultJson"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        check_esm_setup_codey:
+            description: "Read-only ESM settings health check: OK / Warning / Needs Fix per item with reason, help link and fix."
+            label: "Check ESM Setup"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Check ESM Setup"
+            target: "apex://CodeyHealthCheckTool"
+            inputs:
+                scope: string
+                    description: "all (default), prereq, quoting, assets, performance, console, permissions or adminjobs."
+                    label: "scope"
+                    is_required: False
+                surface: string
+                    description: "Where the request comes from."
+                    label: "surface"
+                    is_required: False
+            outputs:
+                success: boolean
+                    description: "True when the request worked."
+                    label: "success"
+                    is_displayable: False
+                    filter_from_agent: False
+                message: string
+                    description: "Plain-language result to tell the person."
+                    label: "message"
+                    is_displayable: False
+                    filter_from_agent: False
+                previewToken: string
+                    description: "Returned by a preview; pass it back with mode=commit and the same inputs only after the person approved."
+                    label: "previewToken"
+                    is_displayable: False
+                    filter_from_agent: False
+                nextStep: string
+                    description: "Suggested next action."
+                    label: "nextStep"
+                    is_displayable: False
+                    filter_from_agent: False
+                fix: string
+                    description: "How to resolve a problem when success is false."
+                    label: "fix"
+                    is_displayable: False
+                    filter_from_agent: False
+                jobId: string
+                    description: "Background job id to track."
+                    label: "jobId"
+                    is_displayable: False
+                    filter_from_agent: False
+                changeLogId: string
+                    description: "Codey Change Log record (audit, undo)."
+                    label: "changeLogId"
+                    is_displayable: False
+                    filter_from_agent: False
+                resultJson: string
+                    description: "Structured details as JSON."
+                    label: "resultJson"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        manage_esm_permissions_codey:
+            description: "Preview, then after approval assign, the recommended ESM permission sets for a user type. Only adds."
+            label: "Manage ESM Permissions"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Manage ESM Permissions"
+            target: "apex://CodeyPermissionsTool"
+            inputs:
+                mode: string
+                    description: "preview (default) or commit after the person approved."
+                    label: "mode"
+                    is_required: False
+                userType: string
+                    description: "Sales rep, Sales manager, Admin, Pricing admin, Product designer, Service agent or Coworker user."
+                    label: "userType"
+                    is_required: True
+                users: string
+                    description: "Comma-separated usernames, e-mails, names or Ids."
+                    label: "users"
+                    is_required: False
+                profile: string
+                    description: "Profile name."
+                    label: "profile"
+                    is_required: False
+                role: string
+                    description: "Role name."
+                    label: "role"
+                    is_required: False
+                previewToken: string
+                    description: "Token from the preview, for commit."
+                    label: "previewToken"
+                    is_required: False
+                confirmProduction: boolean
+                    description: "true only if the person confirmed a production change."
+                    label: "confirmProduction"
+                    is_required: False
+                surface: string
+                    description: "Where the request comes from."
+                    label: "surface"
+                    is_required: False
+            outputs:
+                success: boolean
+                    description: "True when the request worked."
+                    label: "success"
+                    is_displayable: False
+                    filter_from_agent: False
+                message: string
+                    description: "Plain-language result to tell the person."
+                    label: "message"
+                    is_displayable: False
+                    filter_from_agent: False
+                previewToken: string
+                    description: "Returned by a preview; pass it back with mode=commit and the same inputs only after the person approved."
+                    label: "previewToken"
+                    is_displayable: False
+                    filter_from_agent: False
+                nextStep: string
+                    description: "Suggested next action."
+                    label: "nextStep"
+                    is_displayable: False
+                    filter_from_agent: False
+                fix: string
+                    description: "How to resolve a problem when success is false."
+                    label: "fix"
+                    is_displayable: False
+                    filter_from_agent: False
+                jobId: string
+                    description: "Background job id to track."
+                    label: "jobId"
+                    is_displayable: False
+                    filter_from_agent: False
+                changeLogId: string
+                    description: "Codey Change Log record (audit, undo)."
+                    label: "changeLogId"
+                    is_displayable: False
+                    filter_from_agent: False
+                resultJson: string
+                    description: "Structured details as JSON."
+                    label: "resultJson"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        apply_esm_change_codey:
+            description: "Approved configuration change with Before/After preview and undo: CPQ setting, Enrich Quote option, pricing plan step, context rule, Quote Member Binding, linear relationship."
+            label: "Apply ESM Change"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Apply ESM Change"
+            target: "apex://CodeyApplyChangeTool"
+            inputs:
+                mode: string
+                    description: "preview (default) or commit after the person approved."
+                    label: "mode"
+                    is_required: False
+                changeType: string
+                    description: "cpqSetting, enrichQuoteOption, generalSetting, pricingPlanStep, contextRule, contextRuleset, attributeBinding, linearRelationship, record or undo."
+                    label: "changeType"
+                    is_required: True
+                target: string
+                    description: "Setting name, object API name (record) or change log CL-... (undo)."
+                    label: "target"
+                    is_required: False
+                value: string
+                    description: "New setting value."
+                    label: "value"
+                    is_required: False
+                fieldsJson: string
+                    description: "JSON with the fields for record changes."
+                    label: "fieldsJson"
+                    is_required: False
+                recordId: string
+                    description: "Existing record to update."
+                    label: "recordId"
+                    is_required: False
+                reason: string
+                    description: "Why the change is made."
+                    label: "reason"
+                    is_required: False
+                previewToken: string
+                    description: "Token from the preview, for commit."
+                    label: "previewToken"
+                    is_required: False
+                confirmProduction: boolean
+                    description: "true only if the person confirmed a production change."
+                    label: "confirmProduction"
+                    is_required: False
+                surface: string
+                    description: "Where the request comes from."
+                    label: "surface"
+                    is_required: False
+            outputs:
+                success: boolean
+                    description: "True when the request worked."
+                    label: "success"
+                    is_displayable: False
+                    filter_from_agent: False
+                message: string
+                    description: "Plain-language result to tell the person."
+                    label: "message"
+                    is_displayable: False
+                    filter_from_agent: False
+                previewToken: string
+                    description: "Returned by a preview; pass it back with mode=commit and the same inputs only after the person approved."
+                    label: "previewToken"
+                    is_displayable: False
+                    filter_from_agent: False
+                nextStep: string
+                    description: "Suggested next action."
+                    label: "nextStep"
+                    is_displayable: False
+                    filter_from_agent: False
+                fix: string
+                    description: "How to resolve a problem when success is false."
+                    label: "fix"
+                    is_displayable: False
+                    filter_from_agent: False
+                jobId: string
+                    description: "Background job id to track."
+                    label: "jobId"
+                    is_displayable: False
+                    filter_from_agent: False
+                changeLogId: string
+                    description: "Codey Change Log record (audit, undo)."
+                    label: "changeLogId"
+                    is_displayable: False
+                    filter_from_agent: False
+                resultJson: string
+                    description: "Structured details as JSON."
+                    label: "resultJson"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        run_esm_admin_jobs_codey:
+            description: "ESM admin jobs in the documented order with progress; preview, commit after approval, status, resume."
+            label: "Run ESM Admin Jobs"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Run ESM Admin Jobs"
+            target: "apex://CodeyAdminJobsTool"
+            inputs:
+                mode: string
+                    description: "preview (default), commit after approval, or status."
+                    label: "mode"
+                    is_required: False
+                jobs: string
+                    description: "default, catalog, pricing, promotions, repair or job keys."
+                    label: "jobs"
+                    is_required: False
+                jobId: string
+                    description: "Codey job id for status or resume."
+                    label: "jobId"
+                    is_required: False
+                previewToken: string
+                    description: "Token from the preview, for commit."
+                    label: "previewToken"
+                    is_required: False
+                confirmProduction: boolean
+                    description: "true only if the person confirmed running jobs in production."
+                    label: "confirmProduction"
+                    is_required: False
+                surface: string
+                    description: "Where the request comes from."
+                    label: "surface"
+                    is_required: False
+            outputs:
+                success: boolean
+                    description: "True when the request worked."
+                    label: "success"
+                    is_displayable: False
+                    filter_from_agent: False
+                message: string
+                    description: "Plain-language result to tell the person."
+                    label: "message"
+                    is_displayable: False
+                    filter_from_agent: False
+                previewToken: string
+                    description: "Returned by a preview; pass it back with mode=commit and the same inputs only after the person approved."
+                    label: "previewToken"
+                    is_displayable: False
+                    filter_from_agent: False
+                nextStep: string
+                    description: "Suggested next action."
+                    label: "nextStep"
+                    is_displayable: False
+                    filter_from_agent: False
+                fix: string
+                    description: "How to resolve a problem when success is false."
+                    label: "fix"
+                    is_displayable: False
+                    filter_from_agent: False
+                jobId: string
+                    description: "Background job id to track."
+                    label: "jobId"
+                    is_displayable: False
+                    filter_from_agent: False
+                changeLogId: string
+                    description: "Codey Change Log record (audit, undo)."
+                    label: "changeLogId"
+                    is_displayable: False
+                    filter_from_agent: False
+                resultJson: string
+                    description: "Structured details as JSON."
+                    label: "resultJson"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        preview_esm_price_codey:
+            description: "Price a sample quote without saving (every step, promotions, discounts); explain the pricing plan or an existing quote; simulate a new pricing step."
+            label: "Preview ESM Price"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Preview ESM Price"
+            target: "apex://CodeyPricePreviewTool"
+            inputs:
+                mode: string
+                    description: "preview (default) or commit to keep a test quote after approval."
+                    label: "mode"
+                    is_required: False
+                products: string
+                    description: "Comma-separated product names, codes or Ids."
+                    label: "products"
+                    is_required: False
+                quantity: number
+                    description: "Quantity per product."
+                    label: "quantity"
+                    is_required: False
+                account: string
+                    description: "Account Id or name."
+                    label: "account"
+                    is_required: False
+                priceList: string
+                    description: "Price list name."
+                    label: "priceList"
+                    is_required: False
+                quoteId: string
+                    description: "Existing quote to explain (read-only)."
+                    label: "quoteId"
+                    is_required: False
+                explainPlan: boolean
+                    description: "true to list the pricing plan steps."
+                    label: "explainPlan"
+                    is_required: False
+                proposedStepJson: string
+                    description: "Pricing plan step JSON to simulate."
+                    label: "proposedStepJson"
+                    is_required: False
+                previewToken: string
+                    description: "Token from the preview, for commit."
+                    label: "previewToken"
+                    is_required: False
+                confirmProduction: boolean
+                    description: "true only if the person confirmed in production."
+                    label: "confirmProduction"
+                    is_required: False
+                surface: string
+                    description: "Where the request comes from."
+                    label: "surface"
+                    is_required: False
+            outputs:
+                success: boolean
+                    description: "True when the request worked."
+                    label: "success"
+                    is_displayable: False
+                    filter_from_agent: False
+                message: string
+                    description: "Plain-language result to tell the person."
+                    label: "message"
+                    is_displayable: False
+                    filter_from_agent: False
+                previewToken: string
+                    description: "Returned by a preview; pass it back with mode=commit and the same inputs only after the person approved."
+                    label: "previewToken"
+                    is_displayable: False
+                    filter_from_agent: False
+                nextStep: string
+                    description: "Suggested next action."
+                    label: "nextStep"
+                    is_displayable: False
+                    filter_from_agent: False
+                fix: string
+                    description: "How to resolve a problem when success is false."
+                    label: "fix"
+                    is_displayable: False
+                    filter_from_agent: False
+                jobId: string
+                    description: "Background job id to track."
+                    label: "jobId"
+                    is_displayable: False
+                    filter_from_agent: False
+                changeLogId: string
+                    description: "Codey Change Log record (audit, undo)."
+                    label: "changeLogId"
+                    is_displayable: False
+                    filter_from_agent: False
+                resultJson: string
+                    description: "Structured details as JSON."
+                    label: "resultJson"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        check_quote_members_bulk_codey:
+            description: "Load many quote members from a spreadsheet and check addresses and serviceability in the background, with a results file."
+            label: "Check Quote Members Bulk"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Check Quote Members Bulk"
+            target: "apex://CodeyBulkCheckTool"
+            inputs:
+                mode: string
+                    description: "preview (default), commit after approval, or status."
+                    label: "mode"
+                    is_required: False
+                quoteId: string
+                    description: "Enterprise Quote Id or name."
+                    label: "quoteId"
+                    is_required: True
+                membersCsv: string
+                    description: "CSV text with a header row (name/site, street/address, city, state, postal code, country)."
+                    label: "membersCsv"
+                    is_required: False
+                contentDocumentId: string
+                    description: "ContentDocument Id (069...) of an attached CSV."
+                    label: "contentDocumentId"
+                    is_required: False
+                checks: string
+                    description: "address, serviceability, or none."
+                    label: "checks"
+                    is_required: False
+                onlyUnchecked: boolean
+                    description: "false to re-check every member."
+                    label: "onlyUnchecked"
+                    is_required: False
+                jobId: string
+                    description: "Codey job id for status or resume."
+                    label: "jobId"
+                    is_required: False
+                previewToken: string
+                    description: "Token from the preview, for commit."
+                    label: "previewToken"
+                    is_required: False
+                confirmProduction: boolean
+                    description: "true only if the person confirmed in production."
+                    label: "confirmProduction"
+                    is_required: False
+                surface: string
+                    description: "Where the request comes from."
+                    label: "surface"
+                    is_required: False
+            outputs:
+                success: boolean
+                    description: "True when the request worked."
+                    label: "success"
+                    is_displayable: False
+                    filter_from_agent: False
+                message: string
+                    description: "Plain-language result to tell the person."
+                    label: "message"
+                    is_displayable: False
+                    filter_from_agent: False
+                previewToken: string
+                    description: "Returned by a preview; pass it back with mode=commit and the same inputs only after the person approved."
+                    label: "previewToken"
+                    is_displayable: False
+                    filter_from_agent: False
+                nextStep: string
+                    description: "Suggested next action."
+                    label: "nextStep"
+                    is_displayable: False
+                    filter_from_agent: False
+                fix: string
+                    description: "How to resolve a problem when success is false."
+                    label: "fix"
+                    is_displayable: False
+                    filter_from_agent: False
+                jobId: string
+                    description: "Background job id to track."
+                    label: "jobId"
+                    is_displayable: False
+                    filter_from_agent: False
+                changeLogId: string
+                    description: "Codey Change Log record (audit, undo)."
+                    label: "changeLogId"
+                    is_displayable: False
+                    filter_from_agent: False
+                resultJson: string
+                    description: "Structured details as JSON."
+                    label: "resultJson"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        check_esm_upgrade_impact_codey:
+            description: "Read-only: customized ESM screens a release affects, risk and suggested action."
+            label: "Check ESM Upgrade Impact"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Check ESM Upgrade Impact"
+            target: "apex://CodeyUpgradeImpactTool"
+            inputs:
+                targetRelease: string
+                    description: "Release, for example 268 (default newest)."
+                    label: "targetRelease"
+                    is_required: False
+                includeStandard: boolean
+                    description: "true to also list non-customized components."
+                    label: "includeStandard"
+                    is_required: False
+                surface: string
+                    description: "Where the request comes from."
+                    label: "surface"
+                    is_required: False
+            outputs:
+                success: boolean
+                    description: "True when the request worked."
+                    label: "success"
+                    is_displayable: False
+                    filter_from_agent: False
+                message: string
+                    description: "Plain-language result to tell the person."
+                    label: "message"
+                    is_displayable: False
+                    filter_from_agent: False
+                previewToken: string
+                    description: "Returned by a preview; pass it back with mode=commit and the same inputs only after the person approved."
+                    label: "previewToken"
+                    is_displayable: False
+                    filter_from_agent: False
+                nextStep: string
+                    description: "Suggested next action."
+                    label: "nextStep"
+                    is_displayable: False
+                    filter_from_agent: False
+                fix: string
+                    description: "How to resolve a problem when success is false."
+                    label: "fix"
+                    is_displayable: False
+                    filter_from_agent: False
+                jobId: string
+                    description: "Background job id to track."
+                    label: "jobId"
+                    is_displayable: False
+                    filter_from_agent: False
+                changeLogId: string
+                    description: "Codey Change Log record (audit, undo)."
+                    label: "changeLogId"
+                    is_displayable: False
+                    filter_from_agent: False
+                resultJson: string
+                    description: "Structured details as JSON."
+                    label: "resultJson"
+                    is_displayable: False
+                    filter_from_agent: False
+
+        track_codey_job_codey:
+            description: "Read-only progress of a Codey background job: steps, errors, results file, resume."
+            label: "Track Codey Job"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Track Codey Job"
+            target: "apex://CodeyTrackJobTool"
+            inputs:
+                jobId: string
+                    description: "Codey job id or CJ-... name."
+                    label: "jobId"
+                    is_required: False
+                quoteId: string
+                    description: "Quote Id or name for its latest job."
+                    label: "quoteId"
+                    is_required: False
+                tool: string
+                    description: "run_esm_admin_jobs or check_quote_members_bulk."
+                    label: "tool"
+                    is_required: False
+                surface: string
+                    description: "Where the request comes from."
+                    label: "surface"
+                    is_required: False
+            outputs:
+                success: boolean
+                    description: "True when the request worked."
+                    label: "success"
+                    is_displayable: False
+                    filter_from_agent: False
+                message: string
+                    description: "Plain-language result to tell the person."
+                    label: "message"
+                    is_displayable: False
+                    filter_from_agent: False
+                previewToken: string
+                    description: "Returned by a preview; pass it back with mode=commit and the same inputs only after the person approved."
+                    label: "previewToken"
+                    is_displayable: False
+                    filter_from_agent: False
+                nextStep: string
+                    description: "Suggested next action."
+                    label: "nextStep"
+                    is_displayable: False
+                    filter_from_agent: False
+                fix: string
+                    description: "How to resolve a problem when success is false."
+                    label: "fix"
+                    is_displayable: False
+                    filter_from_agent: False
+                jobId: string
+                    description: "Background job id to track."
+                    label: "jobId"
+                    is_displayable: False
+                    filter_from_agent: False
+                changeLogId: string
+                    description: "Codey Change Log record (audit, undo)."
+                    label: "changeLogId"
+                    is_displayable: False
+                    filter_from_agent: False
+                resultJson: string
+                    description: "Structured details as JSON."
+                    label: "resultJson"
+                    is_displayable: False
+                    filter_from_agent: False

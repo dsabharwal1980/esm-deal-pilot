@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>How the quote is moving</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Checks__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Contract_Version__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">From the quote-to-order event log: how quotes move from start to orders, the main routes, steps out of the usual order, the slowest steps, approvals waiting, rework, and changes prepared by agents compared with the person&apos;s. The same log Apromore reads.</value>
+    </values>
+    <values>
+        <field>Inputs__c</field>
+        <value xsi:type="xsd:string">[{&quot;name&quot;: &quot;scope&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;This quote, or all my quotes&quot;, &quot;options&quot;: [&quot;This quote&quot;, &quot;All my quotes&quot;], &quot;default&quot;: &quot;This quote&quot;}]</value>
+    </values>
+    <values>
+        <field>Kind__c</field>
+        <value xsi:type="xsd:string">Read</value>
+    </values>
+    <values>
+        <field>Limit_Metric__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Limit__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Output_Schema__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Policy__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Side_Effects__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Sort__c</field>
+        <value xsi:type="xsd:double">16.0</value>
+    </values>
+    <values>
+        <field>Steps__c</field>
+        <value xsi:type="xsd:string">[{&quot;stage&quot;: &quot;read&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Process&quot;, &quot;op&quot;: &quot;insights&quot;, &quot;input&quot;: {&quot;scope&quot;: &quot;${inputs.scope}&quot;}, &quot;output&quot;: &quot;data&quot;}]</value>
+    </values>
+    <values>
+        <field>Surfaces__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Widget__c</field>
+        <value xsi:type="xsd:string">process</value>
+    </values>
+</CustomMetadata>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Find sites</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Checks__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Contract_Version__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">Sites (locations) on the quote, filtered by city, quote group, access technology (or not checked) or words in the name, street or postcode.</value>
+    </values>
+    <values>
+        <field>Inputs__c</field>
+        <value xsi:type="xsd:string">[{&quot;name&quot;: &quot;city&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;City&quot;}, {&quot;name&quot;: &quot;group&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;Site group (or quote group) name&quot;}, {&quot;name&quot;: &quot;access&quot;, &quot;type&quot;: &quot;text&quot;, &quot;options&quot;: [&quot;Fiber&quot;, &quot;Copper&quot;, &quot;None&quot;, &quot;Not checked&quot;], &quot;description&quot;: &quot;Access technology&quot;}, {&quot;name&quot;: &quot;search&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;Words in the site name, street or postcode&quot;}, {&quot;name&quot;: &quot;size&quot;, &quot;type&quot;: &quot;number&quot;, &quot;default&quot;: 50, &quot;max&quot;: 500}]</value>
+    </values>
+    <values>
+        <field>Kind__c</field>
+        <value xsi:type="xsd:string">Read</value>
+    </values>
+    <values>
+        <field>Limit_Metric__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Limit__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Output_Schema__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Policy__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Side_Effects__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Sort__c</field>
+        <value xsi:type="xsd:double">2.0</value>
+    </values>
+    <values>
+        <field>Steps__c</field>
+        <value xsi:type="xsd:string">[{&quot;stage&quot;: &quot;read&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_SiteGroups&quot;, &quot;op&quot;: &quot;findSites&quot;, &quot;input&quot;: {&quot;city&quot;: &quot;${inputs.city}&quot;, &quot;group&quot;: &quot;${inputs.group}&quot;, &quot;access&quot;: &quot;${inputs.access}&quot;, &quot;search&quot;: &quot;${inputs.search}&quot;, &quot;size&quot;: &quot;${inputs.size}&quot;}, &quot;output&quot;: &quot;data&quot;}]</value>
+    </values>
+    <values>
+        <field>Surfaces__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Widget__c</field>
+        <value xsi:type="xsd:string">sitesTable</value>
+    </values>
+</CustomMetadata>

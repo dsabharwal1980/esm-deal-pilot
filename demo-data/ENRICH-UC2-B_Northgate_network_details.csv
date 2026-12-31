@@ -1,0 +1,4 @@
+Site,Postcode,Customer LAN range,NTE location,VLAN ID,Installation location,"Access point location (floor, area)"
+Northgate Harrogate Victoria Store,HG1 1UF,10.21.1.0/24,"Comms room, 2nd floor, rack C",120,"Comms room, 2nd floor","2nd floor, open-plan office"
+Northgate York Monks Cross Store,YO1 7HH,10.21.2.0/24,,,,"Ground floor, reception"
+Northgate Hull Princes Quay Store,HU1 2PQ,10.21.3.0/24,,,,

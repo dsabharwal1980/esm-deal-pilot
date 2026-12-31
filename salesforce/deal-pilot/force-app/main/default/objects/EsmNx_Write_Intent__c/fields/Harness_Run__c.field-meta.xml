@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Harness_Run__c</fullName>
+<label>Harness Run</label>
+<type>Lookup</type><referenceTo>ESM_Harness_Run__c</referenceTo><relationshipName>EsmNx_Write_Intents</relationshipName><deleteConstraint>SetNull</deleteConstraint>
+</CustomField>

@@ -1,0 +1,13 @@
+Site,Postcode,Customer LAN range,NTE location,VLAN ID,Installation location,"Access point location (floor, area)"
+Pennine Leisure Sheffield Central,S2 5SY,10.40.1.0/24,"Reception office, comms cabinet (rear wall)",150,,"Ground floor, reception"
+Pennine Leisure Hillsborough,S6 4HA,10.40.2.0/24,,,,"Ground floor, reception"
+Pennine Leisure Ecclesall,S11 8PX,10.40.3.0/24,,,,
+Pennine Leisure Rotherham,S65 1AJ,10.40.4.0/24,,,,
+Pennine Leisure Barnsley,,10.40.5.0/24,,,,
+Pennine Leisure Doncaster,DN1 3PB,10.40.6.0/24,,,,
+Pennine Leisure Doncaster,DN1 3PB,10.40.7.0/24,,,,
+Pennine Leisure Huddersfield,HD1 2SP,10.40.8.0/24,,,,
+Pennine Leisure Halifax,HX1 1TA,10.40.9.0/24,,,,
+Pennine Leisure Wakefield,WF1 1JY,10.40.10.0/24,,,,
+Pennine Leisure Head Office,S2 5SY,10.40.11.0/24,,,,
+Pennine Leisure Distribution,S9 3FT,10.40.12.0/24,,,,

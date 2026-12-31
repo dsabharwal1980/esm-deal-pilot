@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Approval_Status__c</fullName>
+<label>Approval Status</label>
+<description>The quote's approval status (for example Submitted to Commercial Director), kept with the approval in State so the Approvals screen can list quotes waiting for a decision.</description>
+<type>Text</type><length>120</length>
+</CustomField>

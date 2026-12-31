@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Price an offer</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Checks__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Contract_Version__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">What an offer costs, priced by ESM: with the settings given, and once for each value of a setting asked about (for example &quot;24, 36 and 48 months&quot;), with the monthly, one-time and contract value side by side. Asks only for a required setting that has no default. Nothing is added to a quote.</value>
+    </values>
+    <values>
+        <field>Inputs__c</field>
+        <value xsi:type="xsd:string">[{&quot;name&quot;: &quot;offer&quot;, &quot;type&quot;: &quot;text&quot;, &quot;required&quot;: true, &quot;description&quot;: &quot;Offer name&quot;}, {&quot;name&quot;: &quot;settings&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;Settings as \&quot;Setting = value; Setting = value\&quot;&quot;}, {&quot;name&quot;: &quot;vary&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;The setting to compare values of, for example \&quot;Contract term\&quot;&quot;}, {&quot;name&quot;: &quot;values&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;The values to price, for example \&quot;24, 36, 48 months\&quot;&quot;}]</value>
+    </values>
+    <values>
+        <field>Kind__c</field>
+        <value xsi:type="xsd:string">Read</value>
+    </values>
+    <values>
+        <field>Limit_Metric__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Limit__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Output_Schema__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Policy__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Side_Effects__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Sort__c</field>
+        <value xsi:type="xsd:double">47.0</value>
+    </values>
+    <values>
+        <field>Steps__c</field>
+        <value xsi:type="xsd:string">[{&quot;stage&quot;: &quot;ground&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Ground&quot;, &quot;op&quot;: &quot;offer&quot;, &quot;input&quot;: {&quot;offer&quot;: &quot;${inputs.offer}&quot;, &quot;hint&quot;: &quot;${inputs.settings}&quot;}, &quot;output&quot;: &quot;offer&quot;, &quot;label&quot;: &quot;Find the offer&quot;}, {&quot;stage&quot;: &quot;ground&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Ground&quot;, &quot;op&quot;: &quot;setting&quot;, &quot;input&quot;: {&quot;productId&quot;: &quot;${offer.id}&quot;, &quot;setting&quot;: &quot;${inputs.settings}&quot;, &quot;name&quot;: &quot;settings&quot;}, &quot;output&quot;: &quot;settings&quot;, &quot;label&quot;: &quot;Check the settings&quot;}, {&quot;stage&quot;: &quot;ground&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Answer&quot;, &quot;op&quot;: &quot;required&quot;, &quot;input&quot;: {&quot;offer&quot;: &quot;${offer}&quot;, &quot;settings&quot;: &quot;${settings}&quot;, &quot;vary&quot;: &quot;${inputs.vary}&quot;, &quot;settingsText&quot;: &quot;${inputs.settings}&quot;}, &quot;output&quot;: &quot;required&quot;, &quot;label&quot;: &quot;Required settings&quot;}, {&quot;stage&quot;: &quot;try&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmHA_Answer&quot;, &quot;op&quot;: &quot;price&quot;, &quot;input&quot;: {&quot;offer&quot;: &quot;${offer}&quot;, &quot;settings&quot;: &quot;${settings}&quot;, &quot;vary&quot;: &quot;${inputs.vary}&quot;, &quot;values&quot;: &quot;${inputs.values}&quot;}, &quot;output&quot;: &quot;data&quot;, &quot;label&quot;: &quot;ESM prices it&quot;}]</value>
+    </values>
+    <values>
+        <field>Surfaces__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Widget__c</field>
+        <value xsi:nil="true"/>
+    </values>
+</CustomMetadata>

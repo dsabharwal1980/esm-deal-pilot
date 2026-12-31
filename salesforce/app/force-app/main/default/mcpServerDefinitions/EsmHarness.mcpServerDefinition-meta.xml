@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<McpServerDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>ESM harness for any AI assistant: values checked against the org, changes prepared and priced by ESM before applying, read back and undoable. Every call runs as the signed-in person.</description>
+    <masterLabel>ESM Harness</masterLabel>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmHX_FindCapabilities</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmHX_FindCapabilities</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only: lists what can be read and changed on an ESM Enterprise Quote, each with its inputs. Call it first to choose; never invent a capability. Pass quoteId for the card.</descriptionOverride>
+        <toolName>find_capabilities</toolName>
+        <toolTitle>What can I do</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmHX_Read</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmHX_Read</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only: runs a Read capability on the quote (sites, lines, prices, discounts, eligibility, offers, promotions, templates, customer, what needs attention). If it returns a question, show the choices and call again with the answer. Present the card; where cards are not shown, present the text.</descriptionOverride>
+        <toolName>read</toolName>
+        <toolTitle>Read from the quote</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmHX_Prepare</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmHX_Prepare</operation>
+        </apiDefinition>
+        <descriptionOverride>Prepares a change through a Change, Create or Start capability (Start_Deal needs no quoteId: it starts a new quote for a customer). Nothing on the quote changes: every value is checked against the org, questions come back with real choices (ask the person, then call again with answersJson), and ESM builds and prices it in a working cart in the background (status Preparing, then ready to review). Show the card with the money before and after.</descriptionOverride>
+        <toolName>prepare_change</toolName>
+        <toolTitle>Prepare a change</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmHX_Status</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmHX_Status</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only: the current state of a prepared or applied change, with its price, checks, decision and read-back. Use it after prepare, apply or undo while ESM works in the background.</descriptionOverride>
+        <toolName>change_status</toolName>
+        <toolTitle>Status of a change</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmHX_Apply</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmHX_Apply</operation>
+        </apiDefinition>
+        <descriptionOverride>Applies a change that is ready to review, through ESM, then reads the quote back. Only when the person asked to apply it. If the decision says the person confirms, tell them to apply it in the workspace instead; the harness refuses otherwise.</descriptionOverride>
+        <toolName>apply_change</toolName>
+        <toolTitle>Apply a prepared change</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmHX_Discard</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmHX_Discard</operation>
+        </apiDefinition>
+        <descriptionOverride>Throws away a prepared change; the working cart ESM built for it is removed. The quote was never changed.</descriptionOverride>
+        <toolName>discard_change</toolName>
+        <toolTitle>Discard a prepared change</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmHX_Undo</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmHX_Undo</operation>
+        </apiDefinition>
+        <descriptionOverride>Reverses an applied change through ESM, step by step in reverse order, in the background. Only when the person asked; check progress with change_status.</descriptionOverride>
+        <toolName>undo_change</toolName>
+        <toolTitle>Undo an applied change</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmHX_MyDay</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmHX_MyDay</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only: what needs the person today across their ESM quotes (changes waiting, work prepared overnight, approvals, checks) with quote and run Ids; with search, the quotes whose name matches. Call it first when no quote Id is known.</descriptionOverride>
+        <toolName>my_day</toolName>
+        <toolTitle>My day</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmHX_PlanDocument</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmHX_PlanDocument</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only: turns the text of a customer document (RFP, tender, site schedule, email) into a plan of ordinary changes. Leave quoteId empty for a new quote (the first step, Start_Deal, starts it). Nothing is created; prepare each step with prepare_change and let the person apply it.</descriptionOverride>
+        <toolName>plan_from_document</toolName>
+        <toolTitle>Plan from a document</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmHX_Options</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmHX_Options</operation>
+        </apiDefinition>
+        <descriptionOverride>Prepares two or three versions of one change (mode prepare: capability, inputsJson, vary, values separated by |), priced by ESM; nothing on the quote changes. mode view shows them with the pick (optionally within a budget); mode choose keeps one runId and discards the rest.</descriptionOverride>
+        <toolName>compare_options</toolName>
+        <toolTitle>Options to compare</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-EsmHX_PrepareWork</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>EsmHX_PrepareWork</operation>
+        </apiDefinition>
+        <descriptionOverride>Runs the overnight preparation now, for the person&apos;s recent quotes or one quote: changes the defined rules find are prepared and priced, never applied. They wait in my_day.</descriptionOverride>
+        <toolName>prepare_my_work</toolName>
+        <toolTitle>Prepare my work now</toolTitle>
+    </tools>
+</McpServerDefinition>

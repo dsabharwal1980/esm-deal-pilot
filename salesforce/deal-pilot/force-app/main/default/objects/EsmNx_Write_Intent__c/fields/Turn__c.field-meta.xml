@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Turn__c</fullName>
+<label>Turn</label>
+<type>Lookup</type><referenceTo>EsmNx_Turn__c</referenceTo><relationshipName>Write_Intents</relationshipName><deleteConstraint>SetNull</deleteConstraint>
+</CustomField>

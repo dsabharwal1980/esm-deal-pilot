@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Copy order details to similar roots</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Checks__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Contract_Version__c</field>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">Copies a site&apos;s technical order attributes (non-priced: customer handoff, VLAN ID, monitoring alert contact, NTE, LAN range, router and access point locations, number details) from its root line and children to other roots of the same product with the same child products, in a site group, named sites or all. Use for &apos;copy the order details from Leeds Head Office to the Store group&apos;.</value>
+    </values>
+    <values>
+        <field>Inputs__c</field>
+        <value xsi:type="xsd:string">[{&quot;name&quot;: &quot;source&quot;, &quot;type&quot;: &quot;text&quot;, &quot;required&quot;: true, &quot;description&quot;: &quot;The site whose root line the order details are copied from, e.g. Leeds Head Office&quot;}, {&quot;name&quot;: &quot;attributes&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;Which order details: e.g. VLAN ID, Customer handoff; &apos;all&apos; for every one; empty for those usually shared across sites (handoff, VLAN, alert contact, directory)&quot;}, {&quot;name&quot;: &quot;target&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;Where to: a site group (e.g. Store), site names separated by commas, or all&quot;}]</value>
+    </values>
+    <values>
+        <field>Kind__c</field>
+        <value xsi:type="xsd:string">Change</value>
+    </values>
+    <values>
+        <field>Limit_Metric__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Limit__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Output_Schema__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Policy__c</field>
+        <value xsi:type="xsd:string">Person</value>
+    </values>
+    <values>
+        <field>Side_Effects__c</field>
+        <value xsi:type="xsd:string">Sets non-priced order attributes on quote lines; undoable</value>
+    </values>
+    <values>
+        <field>Sort__c</field>
+        <value xsi:type="xsd:double">218.0</value>
+    </values>
+    <values>
+        <field>Steps__c</field>
+        <value xsi:type="xsd:string">[{&quot;stage&quot;: &quot;try&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_CopyDetails&quot;, &quot;op&quot;: &quot;copyTry&quot;, &quot;input&quot;: {&quot;source&quot;: &quot;${inputs.source}&quot;, &quot;attributes&quot;: &quot;${inputs.attributes}&quot;, &quot;target&quot;: &quot;${inputs.target}&quot;}, &quot;output&quot;: &quot;preview&quot;, &quot;label&quot;: &quot;Which roots qualify and what changes&quot;}, {&quot;stage&quot;: &quot;apply&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_CopyDetails&quot;, &quot;op&quot;: &quot;copy&quot;, &quot;input&quot;: {&quot;preview&quot;: &quot;${preview}&quot;}, &quot;output&quot;: &quot;done&quot;, &quot;label&quot;: &quot;Copy the order details&quot;, &quot;undo&quot;: {&quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_CopyDetails&quot;, &quot;op&quot;: &quot;copyUndo&quot;, &quot;input&quot;: {&quot;done&quot;: &quot;${done}&quot;}}}, {&quot;stage&quot;: &quot;verify&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_CopyDetails&quot;, &quot;op&quot;: &quot;copyVerify&quot;, &quot;input&quot;: {&quot;preview&quot;: &quot;${preview}&quot;}, &quot;output&quot;: &quot;readBack&quot;}]</value>
+    </values>
+    <values>
+        <field>Surfaces__c</field>
+        <value xsi:type="xsd:string">All</value>
+    </values>
+    <values>
+        <field>Widget__c</field>
+        <value xsi:nil="true"/>
+    </values>
+</CustomMetadata>

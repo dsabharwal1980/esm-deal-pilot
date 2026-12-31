@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>New version of the quote</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Checks__c</field>
+        <value xsi:type="xsd:string">No_Background_Job</value>
+    </values>
+    <values>
+        <field>Contract_Version__c</field>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">Makes a new version of this quote with ESM&apos;s own Create Version (the Enterprise Sales App&apos;s Clone Quote, Create Version): sites, groups, lines, discounts and promotions, on the same opportunity. The current quote stays as it is; Undo deletes the version.</value>
+    </values>
+    <values>
+        <field>Inputs__c</field>
+        <value xsi:type="xsd:string">[{&quot;name&quot;: &quot;name&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;Optional name for the new version; by default ESM names it (quote name.quote number)&quot;}]</value>
+    </values>
+    <values>
+        <field>Kind__c</field>
+        <value xsi:type="xsd:string">Change</value>
+    </values>
+    <values>
+        <field>Limit_Metric__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Limit__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Output_Schema__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Policy__c</field>
+        <value xsi:type="xsd:string">Person</value>
+    </values>
+    <values>
+        <field>Side_Effects__c</field>
+        <value xsi:type="xsd:string">Creates a new quote; undoable</value>
+    </values>
+    <values>
+        <field>Sort__c</field>
+        <value xsi:type="xsd:double">80.0</value>
+    </values>
+    <values>
+        <field>Steps__c</field>
+        <value xsi:type="xsd:string">[{&quot;stage&quot;: &quot;try&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_Quote&quot;, &quot;op&quot;: &quot;clonePreview&quot;, &quot;input&quot;: {&quot;name&quot;: &quot;${inputs.name}&quot;}, &quot;output&quot;: &quot;preview&quot;, &quot;label&quot;: &quot;What ESM will copy&quot;}, {&quot;stage&quot;: &quot;apply&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_Quote&quot;, &quot;op&quot;: &quot;clone&quot;, &quot;input&quot;: {&quot;name&quot;: &quot;${inputs.name}&quot;}, &quot;output&quot;: &quot;created&quot;, &quot;label&quot;: &quot;ESM clones the quote&quot;, &quot;undo&quot;: {&quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_Quote&quot;, &quot;op&quot;: &quot;removeClone&quot;, &quot;input&quot;: {&quot;created&quot;: &quot;${created}&quot;}}}, {&quot;stage&quot;: &quot;verify&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_Quote&quot;, &quot;op&quot;: &quot;verifyClone&quot;, &quot;input&quot;: {&quot;created&quot;: &quot;${created}&quot;}, &quot;output&quot;: &quot;readBack&quot;}]</value>
+    </values>
+    <values>
+        <field>Surfaces__c</field>
+        <value xsi:type="xsd:string">All</value>
+    </values>
+    <values>
+        <field>Widget__c</field>
+        <value xsi:nil="true"/>
+    </values>
+</CustomMetadata>

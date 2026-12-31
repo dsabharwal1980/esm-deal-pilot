@@ -1,0 +1,32 @@
+Scenario,Step,Where,What to do,What to type (copy and paste)
+UC1-A,1,Dashboard,Click New deal › Single site; type the customer; Work it out › Start the quote › New opportunity (type the name) › Create quote,Kirkgate Bakery
+UC1-A,2,Site step,"Type in the Next box, then Ask Coworker › Apply","Add the site: Briggate shop, 12 Briggate, Leeds LS1 6HB"
+UC1-A,3,Basket step,"Type in the Next box, then Ask Coworker › Apply","Full Fibre 500 Essential with static IP, Digital Voice Standard for 3 users, combinable meal deal, activation 20 January 2027"
+UC1-A,4,Coworker box,Seller override (needs Sales Manager); Apply,Make the meal deal 25% because a competitor offers that
+UC1-A,5,Approval step,Next box suggests the request: Ask Coworker › Apply,(nothing to type)
+UC1-A,6,Coworker box,The approver decides; Apply,Approve the quote: it matches the competitor offer
+UC1-A,7,Contract step,"Next box suggests Send the contract (Jo Kirk, SMS): Ask Coworker › Apply",(nothing to type)
+UC1-A,8,Contract step,Next box suggests Record the customer signature: Ask Coworker › Apply,(nothing to type)
+UC1-A,9,Details and checkout,"Next box suggests Complete the checkout: Ask Coworker › Apply (director, date of birth, slot, Direct Debit, AiR filled in)",(nothing to type)
+UC1-A,10,Coworker box,Show the details in place,Show the contract details
+UC1-B,1,Dashboard,As UC1-A step 1,Headingley Physio
+UC1-B,2,Site step,Next box,"Add the site: Harrogate clinic, 18 Otley Road, Harrogate HG1 2RD"
+UC1-B,3,Basket step,Next box (the exclusive meal deal replaces the launch offer),"Full Fibre 500 Essential, Digital Voice Essential for 2 users, exclusive meal deal, activation 3 February 2027"
+UC1-B,4,Contract › Checkout,"Follow the Next box: send (email), signature, checkout",(nothing to type)
+UC1-C,1,Dashboard,As UC1-A step 1,Shambles Bookshop
+UC1-C,2,Site step,Next box,"Add the site: York shop, 11 The Shambles, York YO1 7LZ"
+UC1-C,3,Basket step,Ask for Full Fibre first: ESM shows it cannot go on a non-gold address,"Full Fibre 300 Essential, Digital Voice Essential for 1 user"
+UC1-C,4,Basket step,Then the offer the line can take,"Standard Fibre 76 Essential, Digital Voice Essential for 1 user, combinable meal deal"
+UC1-D,1,Dashboard,As UC1-A step 1,Ancoats Coffee
+UC1-D,2,Site step,Next box,"Add the site: Blossom Street cafe, 40 Blossom Street, Manchester M4 6BF"
+UC1-D,3,Basket step,Only Standard Fibre is offered,"Standard Fibre 76 Enhanced with Complete WiFi, Digital Voice Standard for 4 users, exclusive meal deal"
+UC1-E,1,Dashboard,As UC1-A step 1,Little Germany Print
+UC1-E,2,Site step,Next box,"Add the site: Print studio, 9 Peckover Street, Bradford BD1 5BD"
+UC1-E,3,Working line step,Click the Working line step; Next box suggests Take over the working line: Ask Coworker › Apply,(nothing to type)
+UC1-E,4,Coworker box,Winback: only the seller knows it; Apply,"Winback from Vodafone: contract ends 30 March 2027, they pay 40 a month"
+UC1-E,5,Basket step,Next box,"Full Fibre 900 Essential, Digital Voice Standard for 2 users, combinable meal deal"
+UC1-E,6,Contract › Checkout,Follow the Next box (no Openreach slot for a taken-over line),(nothing to type)
+UC1-F,1,Dashboard,As UC1-A step 1 (Start a deal says Existing customer),Briggate Florist
+UC1-F,2,Existing services step,Click it; Next box suggests Installed products at the customer: Ask Coworker,(nothing to type)
+UC1-F,3,Site step,Next box,"Add the site: Headrow shop, 30 The Headrow, Leeds LS1 8EQ"
+UC1-F,4,Basket step,Billing comes from the existing account,"Full Fibre 300 Essential, Digital Voice Essential for 1 user, combinable meal deal"

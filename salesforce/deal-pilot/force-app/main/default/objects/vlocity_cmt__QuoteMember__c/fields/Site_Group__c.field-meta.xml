@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Site_Group__c</fullName>
+    <description>BT site group (ESM Reimagined use case 2): a label that gathers sites managed together. Each site keeps its own lines and price. Not the ESM quote group, which shares one line for all its members.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Sites managed together (for example Store, Regional office). Each site keeps its own products and price.</inlineHelpText>
+    <label>Site Group</label>
+    <length>120</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

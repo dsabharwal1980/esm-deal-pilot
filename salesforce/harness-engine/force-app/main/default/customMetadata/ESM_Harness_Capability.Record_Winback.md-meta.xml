@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Record a winback</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Checks__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Contract_Version__c</field>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>Description__c</field>
+        <value xsi:type="xsd:string">Desk sale: the customer is with another provider (winback). Runs the switching check (simulated in this phase): current provider, contract end, months left, estimated early termination charge and the BT switching credit; shown on the contract and in Details. Use for &apos;winback from Vodafone, contract ends 30 March 2027&apos; or &apos;the customer is with Sky&apos;.</value>
+    </values>
+    <values>
+        <field>Inputs__c</field>
+        <value xsi:type="xsd:string">[{&quot;name&quot;: &quot;provider&quot;, &quot;type&quot;: &quot;text&quot;, &quot;required&quot;: true, &quot;description&quot;: &quot;The customer&apos;s current provider&quot;}, {&quot;name&quot;: &quot;contractEnd&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;When the current contract ends&quot;}, {&quot;name&quot;: &quot;currentMonthly&quot;, &quot;type&quot;: &quot;text&quot;, &quot;description&quot;: &quot;What they pay a month now, if said&quot;}]</value>
+    </values>
+    <values>
+        <field>Kind__c</field>
+        <value xsi:type="xsd:string">Change</value>
+    </values>
+    <values>
+        <field>Limit_Metric__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Limit__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Output_Schema__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Policy__c</field>
+        <value xsi:type="xsd:string">Person</value>
+    </values>
+    <values>
+        <field>Side_Effects__c</field>
+        <value xsi:type="xsd:string">Records the winback on the desk sale; undoable</value>
+    </values>
+    <values>
+        <field>Sort__c</field>
+        <value xsi:type="xsd:double">203.0</value>
+    </values>
+    <values>
+        <field>Steps__c</field>
+        <value xsi:type="xsd:string">[{&quot;stage&quot;: &quot;try&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_Journeys&quot;, &quot;op&quot;: &quot;winbackTry&quot;, &quot;input&quot;: {&quot;provider&quot;: &quot;${inputs.provider}&quot;, &quot;contractEnd&quot;: &quot;${inputs.contractEnd}&quot;, &quot;currentMonthly&quot;: &quot;${inputs.currentMonthly}&quot;}, &quot;output&quot;: &quot;preview&quot;, &quot;label&quot;: &quot;The switching check&quot;}, {&quot;stage&quot;: &quot;apply&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_Journeys&quot;, &quot;op&quot;: &quot;winbackApply&quot;, &quot;input&quot;: {&quot;preview&quot;: &quot;${preview}&quot;}, &quot;output&quot;: &quot;done&quot;, &quot;label&quot;: &quot;Record the winback&quot;, &quot;undo&quot;: {&quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_Journeys&quot;, &quot;op&quot;: &quot;winbackUndo&quot;, &quot;input&quot;: {&quot;done&quot;: &quot;${done}&quot;}}}, {&quot;stage&quot;: &quot;verify&quot;, &quot;kind&quot;: &quot;ADAPTER&quot;, &quot;target&quot;: &quot;EsmNxA_Journeys&quot;, &quot;op&quot;: &quot;winbackVerify&quot;, &quot;input&quot;: {}, &quot;output&quot;: &quot;readBack&quot;}]</value>
+    </values>
+    <values>
+        <field>Surfaces__c</field>
+        <value xsi:type="xsd:string">All</value>
+    </values>
+    <values>
+        <field>Widget__c</field>
+        <value xsi:nil="true"/>
+    </values>
+</CustomMetadata>

@@ -1,0 +1,9 @@
+Site,Postcode,Customer LAN range,NTE location,VLAN ID,Installation location,"Access point location (floor, area)"
+Aire Valley Dental Head Office,LS1 2NE,10.30.1.0/24,"Server room, rack 1 (rear wall)",210,,"Ground floor, reception"
+Headingley Dental Practice,LS6 3HU,10.30.2.0/24,,,,"Ground floor, reception"
+Chapel Allerton Dental Practice,LS7 4LA,10.30.3.0/24,,,,
+Shipley Dental Practice,BD18 3QN,10.30.4.0/24,,,,
+Keighley Dental Practice,BD21 3RB,10.30.5.0/24,,,,
+Ilkley Dental Practice,LS29 9EE,10.30.6.0/24,,,,
+Harrogate Dental Practice,HG1 1TT,10.30.7.0/24,,,,
+Aire Valley Dental Laboratory,LS9 0SG,10.30.8.0/24,,,,
